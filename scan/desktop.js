@@ -51,8 +51,7 @@ async function setupPhoneInbox({currentStore, storeLabel, session, rows, apply, 
     }
     if(!currentStore())return null;
     if(!binding?.secret && create){
-      binding={store:currentStore(),room:'po-'+crypto.randomUUID(),key:crypto.randomUUID(),secret:crypto.randomUUID()+crypto.randomUUID()};
-      storage.setItem(bindingKey,JSON.stringify(binding));
+      binding={store:currentStore(),room:'po-'+crypto.randomUUID(),key:crypto.randomUUID(),secret:crypto.randomUUID()+crypto.randomUUID(),pending:true};
     }
     return binding;
   }
@@ -117,7 +116,7 @@ async function setupPhoneInbox({currentStore, storeLabel, session, rows, apply, 
       retryAt=0;retryDelay=2000;
       peer?.destroy(); peer = null; connections.clear(); active = pairing?.room;showStatus('Waiting for a phone.');
     }
-    if (!active || !pairing.secret) return;
+    if (!active || !pairing.secret || pairing.pending) return;
     const order=session(true);
     if(order.room!==orderRoom){
       orderRoom=order.room;
@@ -210,7 +209,7 @@ async function setupPhoneInbox({currentStore, storeLabel, session, rows, apply, 
   function checkBrowser(room) {
     return new Promise((resolve,reject)=>{
       let widget;
-      const timeout=setTimeout(fail,30000);
+      const timeout=setTimeout(fail,90000);
       function finish(value) {
         if(cancelCheck!==fail)return;
         cancelCheck=null;
@@ -219,7 +218,7 @@ async function setupPhoneInbox({currentStore, storeLabel, session, rows, apply, 
         if(value)resolve(value);
         else reject(Error('Browser check failed. Close Phone scans and try again.'));
       }
-      function fail(){finish(null);}
+      function fail(){finish(null);return true;}
       cancelCheck=fail;
       function render(){
         if(cancelCheck!==fail)return;
@@ -244,10 +243,15 @@ async function setupPhoneInbox({currentStore, storeLabel, session, rows, apply, 
     const generation=++qrGeneration;
     clearTimeout(qrTimer);
     el('sheetTitle').textContent=storeLabel();
+    if(pairing.pending)showStatus('Verifying browser…');
     try {
       const proof=await checkBrowser(pairing.room);
       if(generation!==qrGeneration || pairing!==getPair())return;
       const {invite}=await poPairRequest('invite',{room:pairing.room,secret:pairing.secret,proof});
+      if(pairing===getPair() && pairing.pending){
+        delete pairing.pending;
+        storage.setItem(bindingKey,JSON.stringify(pairing));
+      }
       if(generation!==qrGeneration || pairing!==getPair() || !el('sheetInbox').open)return;
       const url=new URL('scan/',location.href);
       url.hash=new URLSearchParams({room:pairing.room,key:pairing.key,invite,
@@ -260,7 +264,10 @@ async function setupPhoneInbox({currentStore, storeLabel, session, rows, apply, 
       retryAt=0;retryDelay=2000;
       refresh();
     } catch(error) {
-      if(generation===qrGeneration)el('sheetQr').textContent=pairingError(error);
+      if(generation===qrGeneration && el('sheetInbox').open){
+        if(!connections.size)showStatus('QR unavailable');
+        el('sheetQr').textContent=pairingError(error);
+      }
     }
   }
   el('sheetOpen').onclick=()=>{
