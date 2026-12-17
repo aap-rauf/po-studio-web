@@ -77,7 +77,9 @@ tbody tr:hover{background:#f5f9f6}
 #newOrderBtn{margin-left:auto}
 .draft-info strong{font-size:15px}
 .draft-info span,.draft-totals,.empty-state,.empty-state strong{font-size:14px}
-.draft-totals{font-variant-numeric:tabular-nums;font-weight:550;margin-inline:auto 14px;white-space:nowrap}
+.draft-totals{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-variant-numeric:tabular-nums;font-weight:550;margin-inline:auto 14px}
+.draft-totals span{white-space:nowrap}
+.draft-totals span+span{border-inline-start:1px solid #cad9d1;padding-inline-start:12px}
 .draft-info :is(strong,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .draft-buttons .btn{width:40px;padding:0}
 .draft-buttons button:last-child{color:#aa3030}

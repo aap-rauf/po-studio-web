@@ -116,7 +116,7 @@
 #sheetInbox .pair-note { color:#52685d; font-size:14px; }
 #sheetInbox .admin-actions { margin:0; }
   </style>
-  <link rel="stylesheet" href="workspace.css?v=5">
+  <link rel="stylesheet" href="workspace.css?v=6">
 </head>
 <body>
   <div class="app" id="app">
@@ -481,6 +481,7 @@
         body.querySelectorAll('.expected').forEach(el=>el.addEventListener('change',e=>{items[Number(e.target.dataset.i)].expectedDate=e.target.value;dirtyState()}));
         body.querySelectorAll('.remove').forEach(el=>el.addEventListener('click',async e=>{
           const item=items[Number(e.currentTarget.dataset.i)];
+          if(item && createOrder && items.length===1)return removeDraftItems();
           if(!item || !await confirmRemoval('Delete this item?',(item.product||item.barcode)+' will be removed from this order.'))return;
           const index=items.indexOf(item);
           if(index<0){toast('The order changed. Check the item again.');return;}
@@ -521,8 +522,33 @@
       async function openPhonePairing(){if(location.protocol!=='https:'){toast('Open the hosted HTTPS PO Studio page to pair a phone');return}if(!storeId){toast('Select a store before pairing a phone');$('storeSearch').focus();return}await stopPhonePairing();$('phonePairStore').textContent=storeName;$('phonePairQr').replaceChildren();$('phonePairLink').hidden=true;$('phonePairStatus').textContent='Creating a temporary secure link…';$('phonePairDialog').showModal();try{const response=await fetch('/api/pairs',{method:'POST'}),body=await response.json();if(!response.ok)throw new Error(body.error||'Could not create a pairing link');phonePair={id:body.pairId,key:body.desktopKey};const link=$('phonePairLink');link.href=body.mobileUrl;link.textContent=body.mobileUrl;link.hidden=false;let qrReady=false;try{const qrResponse=await fetch('/api/pairs/'+encodeURIComponent(phonePair.id)+'/qr?key='+encodeURIComponent(phonePair.key));if(!qrResponse.ok)throw new Error('Could not generate QR');const qrBlob=await qrResponse.blob();phoneQrObjectUrl=URL.createObjectURL(qrBlob);const qrImage=document.createElement('img');qrImage.alt='Phone pairing QR';qrImage.width=210;qrImage.height=210;qrImage.src=phoneQrObjectUrl;$('phonePairQr').replaceChildren(qrImage);qrReady=true}catch{}$('phonePairStatus').textContent=qrReady?'Waiting for the phone to scan this QR code…':'QR rendering is unavailable. Open the secure link shown below on your phone.';phoneEvents=new EventSource('/api/pairs/'+encodeURIComponent(phonePair.id)+'/events?key='+encodeURIComponent(phonePair.key));phoneEvents.addEventListener('status',event=>{const data=JSON.parse(event.data);if(data.phoneConnected)$('phonePairStatus').textContent='Phone connected. Scan a product barcode.'});phoneEvents.addEventListener('phone-connected',()=>$('phonePairStatus').textContent='Phone connected. Scan a product barcode.');phoneEvents.addEventListener('scan',event=>{const data=JSON.parse(event.data);if(addScanned(data.barcode,data.quantity))$('phonePairStatus').textContent='Scan received · '+data.quantity+' units · '+data.barcode});phoneEvents.addEventListener('closed',()=>{$('phonePairStatus').textContent='Pairing was closed.';phoneEvents.close();phoneEvents=null;phonePair=null});phoneEvents.onerror=()=>{if(phonePair)$('phonePairStatus').textContent='Connection interrupted. Reconnecting…'}}catch(error){$('phonePairStatus').textContent=error.message;toast(error.message)}}
       async function stopPhonePairing(){const pair=phonePair;phonePair=null;if(phoneEvents){phoneEvents.close();phoneEvents=null}if(phoneQrObjectUrl){URL.revokeObjectURL(phoneQrObjectUrl);phoneQrObjectUrl=null}if($('phonePairDialog').open)$('phonePairDialog').close();if(pair){try{await fetch('/api/pairs/'+encodeURIComponent(pair.id)+'/close?key='+encodeURIComponent(pair.key),{method:'POST'})}catch{}}}
       function drafts(){try{return JSON.parse(localStorage.getItem('po-studio-drafts')||'[]')}catch{return []}}
-      function openSaveDialog(){if(!storeId){toast('Select a store before saving');return}$('saveCompanyName').value=currentCompanyName;$('saveNotes').value=currentNotes;$('saveDialog').showModal();$('saveCompanyName').focus()}
-      function saveDraft(event){event.preventDefault();if(!storeId){toast('Select a store before saving');$('saveDialog').close();return}const company=$('saveCompanyName').value.trim(),notes=$('saveNotes').value.trim();if(!company){toast('Enter a company name');$('saveCompanyName').focus();return}const d={id:orderId,phoneSession,updatedAt:new Date().toISOString(),storeId,storeName,companyName:company,notes,items};const all=drafts(),i=all.findIndex(x=>x.id===d.id);if(i>=0)all[i]=d;else all.unshift(d);try{localStorage.setItem('po-studio-drafts',JSON.stringify(all));currentCompanyName=company;currentNotes=notes;$('saveDialog').close();confirmDraftSaved();renderDrafts();toast('Draft saved in this browser')}catch{toast('Could not save draft in this browser')}}
+      function openSaveDialog(){if(createOrder)return saveDraft();if(!storeId){toast('Select a store before saving');return}$('saveCompanyName').value=currentCompanyName;$('saveNotes').value=currentNotes;$('saveDialog').showModal();$('saveCompanyName').focus()}
+      function saveDraft(event){
+        event?.preventDefault();
+        if(!storeId){toast('Select a store before saving');return}
+        const company=createOrder?currentCompanyName:$('saveCompanyName').value.trim();
+        const notes=createOrder?currentNotes:$('saveNotes').value.trim();
+        if(!createOrder&&!company){toast('Enter a company name');$('saveCompanyName').focus();return}
+        const all=drafts(),i=all.findIndex(x=>x.id===orderId);
+        if(createOrder && i<0){toast('Draft no longer exists');return}
+        const d={...all[i],id:orderId,phoneSession,updatedAt:new Date().toISOString(),storeId,storeName,companyName:company,notes,items};
+        if(i>=0)all[i]=d;else all.unshift(d);
+        try{localStorage.setItem('po-studio-drafts',JSON.stringify(all))}
+        catch{toast('Could not save draft in this browser');return}
+        currentCompanyName=company;currentNotes=notes;
+        $('saveDialog').close();confirmDraftSaved();renderDrafts();toast('Draft saved in this browser');
+      }
+      async function removeDraftItems(){
+        const id=orderId, original=items;
+        if(!await confirmRemoval('Delete this draft?',items.length===1?'Removing the last SKU will delete this saved draft.':'Clearing all SKUs will delete this saved draft.','Delete draft'))return;
+        if(createOrder && orderId===id && items===original)deleteSavedDraft(id);
+      }
+      function deleteSavedDraft(id){
+        try{localStorage.setItem('po-studio-drafts',JSON.stringify(drafts().filter(x=>x.id!==id)))}
+        catch{toast('Could not delete draft');return}
+        if(createOrder && orderId===id){openCreateOrder();showDrafts()}
+        draftEdits.delete(id);renderDrafts();
+      }
       function showBuilder(){$('sheetOpen').hidden=!!createOrder;$('builder').style.display='grid';$('itemsCard').style.display='block';$('savedView').classList.remove('visible');$('adminView').classList.remove('visible');$('app').classList.remove('admin-active');$('viewTitle').textContent=createOrder?'Edit draft':'Create PO';resetDraftFeedback();$('createTab').classList.toggle('active',!createOrder);$('draftsTab').classList.toggle('active',!!createOrder);$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active')}
       function showDrafts(){$('sheetOpen').hidden=true;void stopPhonePairing();$('builder').style.display='none';$('itemsCard').style.display='none';$('savedView').classList.add('visible');$('adminView').classList.remove('visible');$('app').classList.remove('admin-active');$('viewTitle').textContent='Saved drafts';resetDraftFeedback();$('createTab').classList.remove('active');$('draftsTab').classList.add('active');$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active');renderDrafts()}
       function renderDrafts(){
@@ -555,7 +581,7 @@
             <span>${escapeText(store)} · ${Number.isFinite(Date.parse(d.updatedAt))?dates.format(new Date(d.updatedAt)):'Date unavailable'}</span>
             ${d.notes?'<span class="draft-note">'+escapeText(d.notes)+'</span>':''}
             </span></button>
-            <span class="draft-totals">${d.items.length.toLocaleString()} SKUs · ${units.toLocaleString()} units</span>
+            <span class="draft-totals"><span>${d.items.length.toLocaleString()} ${d.items.length===1?'SKU':'SKUs'}</span><span>${units.toLocaleString()} ${units===1?'unit':'units'}</span></span>
             <div class="draft-buttons"></div>`;
           row.querySelector('.draft-open').onclick=()=>loadDraft(d);
           function action(label,svg,callback){
@@ -572,9 +598,7 @@
           });
           action('Delete draft','<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>',async()=>{
             if(!await confirmRemoval('Delete this draft?',title+' will be removed from Saved drafts.'))return;
-            localStorage.setItem('po-studio-drafts',JSON.stringify(drafts().filter(x=>x.id!==d.id)));
-            if(createOrder && orderId===d.id){openCreateOrder();showDrafts()}
-            draftEdits.delete(d.id);renderDrafts();
+            deleteSavedDraft(d.id);
           });
           list.append(row);
         }
@@ -612,6 +636,7 @@
       $('storeSearch').addEventListener('focus',()=>{if(storeName)$('storeSearch').select();openStoreList('')});$('storeSearch').addEventListener('input',e=>openStoreList(e.target.value));$('storeSearch').addEventListener('keydown',e=>{if(e.key==='Escape'){closeStoreList();$('storeSearch').value=storeName;return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if($('storeList').hidden)openStoreList($('storeSearch').value);if(storeResults.length){const delta=e.key==='ArrowDown'?1:-1;activeStoreIndex=Math.max(0,Math.min(activeStoreIndex+delta,storeResults.length-1));$('storeList').querySelectorAll('.store-option').forEach((b,i)=>{b.classList.toggle('active',i===activeStoreIndex);b.setAttribute('aria-selected',String(i===activeStoreIndex))});$('storeList').querySelectorAll('.store-option')[activeStoreIndex]?.scrollIntoView({block:'nearest'})}}if(e.key==='Enter'){e.preventDefault();if(storeResults[activeStoreIndex])chooseStore(storeResults[activeStoreIndex])}});document.addEventListener('click',e=>{if(!$('storeControl').contains(e.target)){closeStoreList();if(storeId)$('storeSearch').value=storeName}});
       $('lookupBtn').addEventListener('click',()=>addScanned($('scanInput').value));$('scanInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addScanned(e.currentTarget.value)}});$('scanQuantity').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addScanned($('scanInput').value)}});$('pairPhoneBtn').addEventListener('click',openPhonePairing);$('stopPhonePairingBtn').addEventListener('click',stopPhonePairing);$('phonePairDialog').addEventListener('cancel',event=>{event.preventDefault();void stopPhonePairing()});$('saveBtn').addEventListener('click',openSaveDialog);$('saveForm').addEventListener('submit',saveDraft);$('cancelSave').addEventListener('click',()=>$('saveDialog').close());$('exportBtn').addEventListener('click',exportCSV);$('createTab').addEventListener('click',openCreateOrder);$('newOrderBtn').addEventListener('click',newPO);$('draftsTab').addEventListener('click',showDrafts);$('clearItems').addEventListener('click',async()=>{
         const original=items;
+        if(createOrder && items.length)return removeDraftItems();
         if(!items.length || !await confirmRemoval('Delete all items?',items.length===1?'The only item will be removed from this order.':'All '+items.length+' items will be removed from this order.'))return;
         if(items!==original){toast('The order changed. Review the items again.');return;}
         items=[];render();dirtyState();
