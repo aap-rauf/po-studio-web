@@ -116,7 +116,7 @@
 #sheetInbox .pair-note { color:#52685d; font-size:14px; }
 #sheetInbox .admin-actions { margin:0; }
   </style>
-  <link rel="stylesheet" href="workspace.css?v=4">
+  <link rel="stylesheet" href="workspace.css?v=5">
 </head>
 <body>
   <div class="app" id="app">
@@ -523,7 +523,7 @@
       function drafts(){try{return JSON.parse(localStorage.getItem('po-studio-drafts')||'[]')}catch{return []}}
       function openSaveDialog(){if(!storeId){toast('Select a store before saving');return}$('saveCompanyName').value=currentCompanyName;$('saveNotes').value=currentNotes;$('saveDialog').showModal();$('saveCompanyName').focus()}
       function saveDraft(event){event.preventDefault();if(!storeId){toast('Select a store before saving');$('saveDialog').close();return}const company=$('saveCompanyName').value.trim(),notes=$('saveNotes').value.trim();if(!company){toast('Enter a company name');$('saveCompanyName').focus();return}const d={id:orderId,phoneSession,updatedAt:new Date().toISOString(),storeId,storeName,companyName:company,notes,items};const all=drafts(),i=all.findIndex(x=>x.id===d.id);if(i>=0)all[i]=d;else all.unshift(d);try{localStorage.setItem('po-studio-drafts',JSON.stringify(all));currentCompanyName=company;currentNotes=notes;$('saveDialog').close();confirmDraftSaved();renderDrafts();toast('Draft saved in this browser')}catch{toast('Could not save draft in this browser')}}
-      function showBuilder(){$('sheetOpen').hidden=false;$('builder').style.display='grid';$('itemsCard').style.display='block';$('savedView').classList.remove('visible');$('adminView').classList.remove('visible');$('app').classList.remove('admin-active');$('viewTitle').textContent=createOrder?'Edit draft':'Create PO';resetDraftFeedback();$('createTab').classList.toggle('active',!createOrder);$('draftsTab').classList.toggle('active',!!createOrder);$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active')}
+      function showBuilder(){$('sheetOpen').hidden=!!createOrder;$('builder').style.display='grid';$('itemsCard').style.display='block';$('savedView').classList.remove('visible');$('adminView').classList.remove('visible');$('app').classList.remove('admin-active');$('viewTitle').textContent=createOrder?'Edit draft':'Create PO';resetDraftFeedback();$('createTab').classList.toggle('active',!createOrder);$('draftsTab').classList.toggle('active',!!createOrder);$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active')}
       function showDrafts(){$('sheetOpen').hidden=true;void stopPhonePairing();$('builder').style.display='none';$('itemsCard').style.display='none';$('savedView').classList.add('visible');$('adminView').classList.remove('visible');$('app').classList.remove('admin-active');$('viewTitle').textContent='Saved drafts';resetDraftFeedback();$('createTab').classList.remove('active');$('draftsTab').classList.add('active');$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active');renderDrafts()}
       function renderDrafts(){
         const all=drafts(),list=$('draftList'),q=$('draftQuery').value.trim().toLowerCase();
@@ -696,7 +696,7 @@
           const match=!reason && product && !product.ambiguous ? product : null;
           return {reason,name:match?.product,aliases:match ? codesBySku.get(match.sku) : undefined};
         },
-        currentStore:()=>storeId,
+        currentStore:()=>createOrder?'':storeId,
         storeLabel:()=>storeName,
         notify:toast,
         savePairing:savePairedOrder,

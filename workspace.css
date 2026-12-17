@@ -117,7 +117,10 @@ tbody tr:hover{background:#f5f9f6}
 #sheetStatus{font-weight:600}
 #sheetStatus:before,#sheetOpen.connected:after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#d09432;margin-right:8px}
 #sheetStatus.connected:before,#sheetOpen.connected:after{background:#168356}
-#sheetOpen.connected:after{margin:0}
+#sheetOpen:after{content:"";width:8px;height:8px;flex:none;margin:0;visibility:hidden}
+#sheetOpen.connected:after{margin:0;visibility:visible}
+#draftActionLabel{display:inline-grid;justify-items:center}
+#draftActionLabel:after{content:"Save draft";height:0;overflow:hidden;visibility:hidden}
 #phoneDetails{color:var(--muted);font-size:13px;margin-top:4px}
 @media(max-width:1020px){
   .topbar{flex-wrap:wrap;gap:8px}
