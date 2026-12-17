@@ -87,17 +87,17 @@ el('barcode').addEventListener('change',checkScannedBarcode);
 function updateSyncState() {
   const count=state.pending.length;
   const label=!paired?'Unpaired':count?count+' pending':ready?'Synced':'Connecting to desktop…';
-  el('pairTitle').textContent=ready?'Connected':'Connect to desktop';
+  el('pairTitle').textContent=ready?'Connected':paired?'Connecting…':'Connect to desktop';
   const indicator=el('syncState');
   const waiting=paired && !ready;
   el('pairTitle').closest('.pair-panel').dataset.link=ready?'connected':waiting?'connecting':'unpaired';
   indicator.dataset.syncing=String(ready && state.pending.some(op=>!op.awaitingInventory));
   indicator.dataset.state=label;indicator.dataset.waiting=String(waiting && !count);
   el('syncLabel').hidden=waiting && !count;el('syncLabel').textContent=label;
-  el('pairScannerLabel').textContent=waiting?'Connecting to desktop…':'Scan desktop QR';
-  el('pairScanner').setAttribute('aria-label',waiting?'Connecting to desktop…. Scan a new desktop QR code':'Scan desktop QR');
+  el('pairScannerLabel').textContent='Scan QR';
+  el('pairScanner').setAttribute('aria-label',waiting?'Connecting to desktop. Scan a new desktop QR code':'Scan desktop QR');
   el('pairScanner').hidden=ready;
-  el('pairInstructions').hidden=paired;
+
 }
 function flush(){
   if(!ready || !link?.open || inflight || !state.pending.length)return;
@@ -979,7 +979,7 @@ async function startCamera(canRetry=true){
     const activeDevice=cameras.find(camera=>camera.id===track?.getSettings?.().deviceId);
     if(isUltraWide(track?.label) || isUltraWide(activeDevice?.label)){
       await stopCamera();
-      (pairingCamera?pairingMessage:message)('The browser selected the ultra-wide lens. A main rear camera could not be opened.');
+      (pairingCamera?pairingMessage:message)('Main rear camera unavailable.');
       return;
     }
     const capabilities=track?.getCapabilities?.();
@@ -1015,7 +1015,7 @@ async function startCamera(canRetry=true){
       return;
     }
     await stopCamera();
-    (pairingCamera?pairingMessage:message)(denied?'Camera access is blocked. Allow camera access for this site, then tap Scan again.':'Could not open the camera. Close other camera apps and tap Scan again.');
+    (pairingCamera?pairingMessage:message)(denied?'Allow camera access to scan.':'Camera unavailable. Close other camera apps and retry.');
   }
 }
 el('pairScanner').onclick=()=>{pairingCamera=true;startCamera();};
