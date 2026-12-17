@@ -233,7 +233,6 @@
       function escapeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
       let phoneSession = null;
       let createOrder = null;
-      const draftEdits = new Map();
       function currentOrder(){
         return {phoneSession,orderId,storeId,storeName,currentCompanyName,currentNotes,items,
           barcode:$('scanInput').value,quantity:$('scanQuantity').value};
@@ -251,7 +250,6 @@
       }
       function openCreateOrder(){
         if(!createOrder){showBuilder();return}
-        draftEdits.set(orderId,currentOrder());
         const order=createOrder;
         createOrder=null;
         displayOrder(order);
@@ -263,14 +261,20 @@
       function savePairedOrder(){
         window.dispatchEvent(new Event('po-updated'));
         try{
+          if(createOrder){
+            if(createOrder.phoneSession)sessionStorage.setItem(snapshotKey,JSON.stringify(createOrder));
+            else sessionStorage.removeItem(snapshotKey);
+            return;
+          }
           persistDirectOrder();
-          if(!phoneSession && !createOrder?.phoneSession) sessionStorage.removeItem(snapshotKey);
+          if(!phoneSession) sessionStorage.removeItem(snapshotKey);
           else sessionStorage.setItem(snapshotKey,JSON.stringify({...currentOrder(),createOrder}));
         }catch{toast('Could not keep the paired order for reload. Save it as a draft.');}
       }
       function restorePairedOrder(){
         let data;
         try{data=JSON.parse(sessionStorage.getItem(snapshotKey));}catch{}
+        if(data?.createOrder)data=data.createOrder;
         if(!data || !(data.phoneSession?.store===data.storeId || data.createOrder?.phoneSession) || !Array.isArray(data.items))return false;
         if(data.phoneSession?.room){
           const saved=JSON.parse(localStorage.getItem('po-direct-desktop-'+data.orderId)||'null');
@@ -547,7 +551,7 @@
         try{localStorage.setItem('po-studio-drafts',JSON.stringify(drafts().filter(x=>x.id!==id)))}
         catch{toast('Could not delete draft');return}
         if(createOrder && orderId===id){openCreateOrder();showDrafts()}
-        draftEdits.delete(id);renderDrafts();
+        renderDrafts();
       }
       function showBuilder(){$('sheetOpen').hidden=!!createOrder;$('builder').style.display='grid';$('itemsCard').style.display='block';$('savedView').classList.remove('visible');$('adminView').classList.remove('visible');$('app').classList.remove('admin-active');$('viewTitle').textContent=createOrder?'Edit draft':'Create PO';resetDraftFeedback();$('createTab').classList.toggle('active',!createOrder);$('draftsTab').classList.toggle('active',!!createOrder);$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active')}
       function showDrafts(){$('sheetOpen').hidden=true;void stopPhonePairing();$('builder').style.display='none';$('itemsCard').style.display='none';$('savedView').classList.add('visible');$('adminView').classList.remove('visible');$('app').classList.remove('admin-active');$('viewTitle').textContent='Saved drafts';resetDraftFeedback();$('createTab').classList.remove('active');$('draftsTab').classList.add('active');$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active');renderDrafts()}
@@ -604,20 +608,14 @@
         }
       }
       function loadDraft(d){
-        if(createOrder && orderId===d.id){showBuilder();return}
-        if(createOrder)draftEdits.set(orderId,currentOrder());
-        else{
+        if(!createOrder){
           createOrder=currentOrder();
           if(orderId===d.id){
-            draftEdits.set(orderId,createOrder);
             createOrder={...createOrder,orderId:'PO-'+crypto.randomUUID(),phoneSession:null,items:[],
               currentCompanyName:'',currentNotes:'',barcode:'',quantity:'1'};
           }
         }
-        let direct;
-        try{direct=JSON.parse(localStorage.getItem('po-direct-desktop-'+d.id));}catch{}
-        if(direct?.phoneSession?.store===d.storeId && Array.isArray(direct.items))d={...d,...direct};
-        displayOrder(draftEdits.get(d.id)||{
+        displayOrder({
           orderId:d.id,phoneSession:d.phoneSession||null,storeId:d.storeId,
           storeName:STORES.find(s=>s.id===d.storeId)?.name||d.storeName||'',
           currentCompanyName:d.companyName||'',currentNotes:d.notes||'',items:structuredClone(d.items||[])
