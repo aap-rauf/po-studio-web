@@ -214,7 +214,23 @@
       const $=id=>document.getElementById(id);let orderId='PO-001',toastTimer,inventoryHeaders=[],inventoryRecords=[],inventoryByBarcode={},codesBySku=new Map(),storeId='',storeName='',currentCompanyName='',currentNotes='',items=[],storeResults=[],activeStoreIndex=-1,adminInventoryWrite=Promise.resolve(),phonePair=null,phoneEvents=null,phoneQrObjectUrl=null;
       function csvRows(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);return rows}
       function csvCell(v){const s=String(v??'');return /[",\r\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s}
-      function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2500)}
+      function toast(msg,duration=2500){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),duration)}
+      async function notifyDesktopUpdate(){
+        try{
+          // Track the desktop code and versioned assets independently of phone releases.
+          const assets=document.querySelectorAll('link[href^="workspace.css"],script[src^="scan/"]');
+          const source=[document.currentScript.textContent,...Array.from(assets,a=>a.src||a.href)].join('\n');
+          const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
+          const release=Array.from(new Uint8Array(hash)).join('.');
+          const key='po-studio-desktop-release';
+          const previous=localStorage.getItem(key);
+          if(previous===release)return;
+          const returning=previous || localStorage.getItem('po-studio-last-store-id') || localStorage.getItem('po-studio-drafts');
+          localStorage.setItem(key,release);
+          if(returning && !$('toast').classList.contains('show'))toast('PO Studio updated',5000);
+        }catch{/* Update notifications are optional when browser storage is restricted. */}
+      }
+      void notifyDesktopUpdate();
       function showCheck(done){
         done.hidden=false;
         if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
