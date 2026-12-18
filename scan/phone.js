@@ -84,18 +84,27 @@ el('barcode').addEventListener('input',()=>{
   barcodeCheckTimer=setTimeout(checkScannedBarcode,350);
 });
 el('barcode').addEventListener('change',checkScannedBarcode);
+let paused=false, attempt=0;
+el('pairToggle').onclick=()=>{
+  const stats=el('pairStats');
+  stats.hidden=!stats.hidden;
+  el('pairToggle').setAttribute('aria-expanded',String(!stats.hidden));
+};
 function updateSyncState() {
   const count=state.pending.length;
+  el('pendingCount').textContent=count;
   const label=!paired?'Unpaired':count?count+' pending':ready?'Synced':'Connecting to desktop…';
-  el('pairTitle').textContent=ready?'Connected':paired?'Connecting…':'Connect to desktop';
+  el('pairTitle').textContent=ready?'Connected':paused?'Paused':paired?'Connecting…':'Connect desktop';
   const indicator=el('syncState');
   const waiting=paired && !ready;
-  el('pairTitle').closest('.pair-panel').dataset.link=ready?'connected':waiting?'connecting':'unpaired';
+  const panel=el('pairTitle').closest('.pair-panel');
+  panel.dataset.link=ready?'connected':paused?'paused':waiting?'connecting':'unpaired';
+  panel.classList.toggle('interrupted',waiting&&!paused&&(!navigator.onLine||retryAt>Date.now()));
   indicator.dataset.syncing=String(ready && state.pending.some(op=>!op.awaitingInventory));
   indicator.dataset.state=label;indicator.dataset.waiting=String(waiting && !count);
   el('syncLabel').hidden=waiting && !count;el('syncLabel').textContent=label;
-  el('pairScannerLabel').textContent='Scan QR';
-  el('pairScanner').setAttribute('aria-label',waiting?'Connecting to desktop. Scan a new desktop QR code':'Scan desktop QR');
+  el('pairScannerLabel').textContent=paused?'Resume':waiting?'Cancel':'Scan QR';
+  el('pairScanner').setAttribute('aria-label',paused?'Resume connection':waiting?'Cancel connection attempt':'Scan desktop QR');
   el('pairScanner').hidden=ready;
 
 }
@@ -115,11 +124,12 @@ function flush(){
   sendToDesktop({type:'change',order:device.order,id:change.id,barcode:change.barcode,qty:change.qty,action:change.action});
 }
 async function connect(){
-  if(!paired || !navigator.onLine || document.hidden || Date.now()<retryAt)return;
+  if(paused || !paired || !navigator.onLine || document.hidden || Date.now()<retryAt)return;
   if(peer || startingPeer)return;
+  const token=++attempt;
   startingPeer=true;
   try{
-    const current=await poSocket(device,'phone',dial,code=>{
+    const current=await poSocket(device,'phone',c=>token===attempt?dial(c):c.close(),code=>{
       if(peer!==current)return;
       peer=null;
       disconnect();
@@ -128,14 +138,17 @@ async function connect(){
         return;
       }
       deferRetry(code===4008?60000:0);
+      updateSyncState();
       pairingMessage('Connection interrupted. Retrying automatically.');
     });
+    if(token!==attempt){current.destroy();return}
     peer=current;
   }catch(error){
+    if(token!==attempt)return;
     if(error.status===401){forgetPhone('expired');return;}
     deferRetry(error.status===429?60000:0);
     pairingMessage(error.message);
-  }finally{startingPeer=false;}
+  }finally{if(token===attempt)startingPeer=false;updateSyncState();}
 }
 function forgetPhone(type){
   paired=false;disconnect();
@@ -238,6 +251,7 @@ function dial(c){
       retryDelay=2000;retryAt=0;
     }
     ready=true;
+    el('lastSync').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     if(reconnected && !el('formPage').hidden && !editing && el('barcode').value.trim())checkScannedBarcode();
     el('pairScanner').hidden=true;clearTimeout(timeout);
     if(acknowledged.has(inflight))inflight='';
@@ -269,7 +283,7 @@ async function init(){
   renderItems();restoreEntry();loadNames();connect();
 }
 function reconnect(){
-  if(!paired || startingPeer)return;
+  if(paused || !paired || startingPeer)return;
   retryAt=0;
   disconnect();
   const old=peer;peer=null;old?.destroy();
@@ -1018,7 +1032,17 @@ async function startCamera(canRetry=true){
     (pairingCamera?pairingMessage:message)(denied?'Allow camera access to scan.':'Camera unavailable. Close other camera apps and retry.');
   }
 }
-el('pairScanner').onclick=()=>{pairingCamera=true;startCamera();};
+el('newPairQr').onclick=()=>{pairingCamera=true;startCamera();};
+el('pairScanner').onclick=()=>{
+  if(!paired){pairingCamera=true;startCamera();return}
+  if(ready)return;
+  paused=!paused;
+  pairingMessage('');
+  if(!paused){reconnect();return}
+  attempt++;startingPeer=false;
+  const old=peer;peer=null;
+  disconnect();old?.destroy();
+};
 el('cameraBtn').onclick=()=>{enableScanSound();pairingCamera=false;startCamera();};
 el('closeCamera').onclick=stopCamera;
 viewer.addEventListener('cancel',e=>{e.preventDefault();stopCamera();});
