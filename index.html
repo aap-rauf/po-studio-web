@@ -557,8 +557,17 @@
       async function openPhonePairing(){if(location.protocol!=='https:'){toast('Open the hosted HTTPS PO Studio page to pair a phone');return}if(!storeId){toast('Select a store before pairing a phone');$('storeSearch').focus();return}await stopPhonePairing();$('phonePairStore').textContent=storeName;$('phonePairQr').replaceChildren();$('phonePairLink').hidden=true;$('phonePairStatus').textContent='Creating a temporary secure link…';$('phonePairDialog').showModal();try{const response=await fetch('/api/pairs',{method:'POST'}),body=await response.json();if(!response.ok)throw new Error(body.error||'Could not create a pairing link');phonePair={id:body.pairId,key:body.desktopKey};const link=$('phonePairLink');link.href=body.mobileUrl;link.textContent=body.mobileUrl;link.hidden=false;let qrReady=false;try{const qrResponse=await fetch('/api/pairs/'+encodeURIComponent(phonePair.id)+'/qr?key='+encodeURIComponent(phonePair.key));if(!qrResponse.ok)throw new Error('Could not generate QR');const qrBlob=await qrResponse.blob();phoneQrObjectUrl=URL.createObjectURL(qrBlob);const qrImage=document.createElement('img');qrImage.alt='Phone pairing QR';qrImage.width=210;qrImage.height=210;qrImage.src=phoneQrObjectUrl;$('phonePairQr').replaceChildren(qrImage);qrReady=true}catch{}$('phonePairStatus').textContent=qrReady?'Waiting for the phone to scan this QR code…':'QR rendering is unavailable. Open the secure link shown below on your phone.';phoneEvents=new EventSource('/api/pairs/'+encodeURIComponent(phonePair.id)+'/events?key='+encodeURIComponent(phonePair.key));phoneEvents.addEventListener('status',event=>{const data=JSON.parse(event.data);if(data.phoneConnected)$('phonePairStatus').textContent='Phone connected. Scan a product barcode.'});phoneEvents.addEventListener('phone-connected',()=>$('phonePairStatus').textContent='Phone connected. Scan a product barcode.');phoneEvents.addEventListener('scan',event=>{const data=JSON.parse(event.data);if(addScanned(data.barcode,data.quantity))$('phonePairStatus').textContent='Scan received · '+data.quantity+' units · '+data.barcode});phoneEvents.addEventListener('closed',()=>{$('phonePairStatus').textContent='Pairing was closed.';phoneEvents.close();phoneEvents=null;phonePair=null});phoneEvents.onerror=()=>{if(phonePair)$('phonePairStatus').textContent='Connection interrupted. Reconnecting…'}}catch(error){$('phonePairStatus').textContent=error.message;toast(error.message)}}
       async function stopPhonePairing(){const pair=phonePair;phonePair=null;if(phoneEvents){phoneEvents.close();phoneEvents=null}if(phoneQrObjectUrl){URL.revokeObjectURL(phoneQrObjectUrl);phoneQrObjectUrl=null}if($('phonePairDialog').open)$('phonePairDialog').close();if(pair){try{await fetch('/api/pairs/'+encodeURIComponent(pair.id)+'/close?key='+encodeURIComponent(pair.key),{method:'POST'})}catch{}}}
       function drafts(){try{return JSON.parse(localStorage.getItem('po-studio-drafts')||'[]')}catch{return []}}
+      function canSaveDraft(){
+        if(!items.length){
+          $('saveDialog').close();
+          toast('Add at least one item before saving a draft.');
+          return false;
+        }
+        if(!createOrder&&!storeId){toast('Select a store before saving');return false}
+        return true;
+      }
       function openSaveDialog(){
-        if(!createOrder&&!storeId){toast('Select a store before saving');return}
+        if(!canSaveDraft())return;
         $('saveDialogTitle').textContent=createOrder?'Save changes':'Save purchase order';
         $('saveDialogTitle').nextElementSibling.textContent=createOrder?'Review the company name and notes for this draft.':'Add the company name and any notes for this order.';
         $('saveCompanyName').value=currentCompanyName;
@@ -568,7 +577,7 @@
       }
       function saveDraft(event){
         event?.preventDefault();
-        if(!createOrder&&!storeId){toast('Select a store before saving');return}
+        if(!canSaveDraft())return;
         const company=$('saveCompanyName').value.trim();
         const notes=$('saveNotes').value.trim();
         if(!company){$('saveCompanyName').value='';$('saveCompanyName').reportValidity();return}
