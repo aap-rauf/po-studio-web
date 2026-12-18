@@ -92,7 +92,6 @@ el('pairToggle').onclick=()=>{
 };
 function updateSyncState() {
   const count=state.pending.length;
-  el('pendingCount').textContent=count;
   const label=!paired?'Unpaired':count?count+' pending':ready?'Synced':'Connecting to desktop…';
   el('pairTitle').textContent=ready?'Connected':paused?'Paused':paired?'Connecting…':'Connect desktop';
   const indicator=el('syncState');
