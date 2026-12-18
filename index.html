@@ -186,7 +186,7 @@
     </div>
   </form>
 </dialog>
-<dialog class="save-dialog" id="saveDialog" aria-labelledby="saveDialogTitle"><form class="save-form" id="saveForm"><div><h2 id="saveDialogTitle">Save purchase order</h2><p>Add the company name and any notes for this order.</p></div><label for="saveCompanyName">Company name</label><input id="saveCompanyName" name="companyName" type="text" maxlength="120" autocomplete="organization" required><label for="saveNotes">Notes <span>(optional)</span></label><textarea id="saveNotes" name="notes" maxlength="1000"></textarea><div class="save-actions"><button class="btn" id="cancelSave" type="button">Cancel</button><button class="btn primary" type="submit">Save</button></div></form></dialog>
+<dialog class="save-dialog" id="saveDialog" aria-labelledby="saveDialogTitle"><form class="save-form" id="saveForm"><div><h2 id="saveDialogTitle">Save purchase order</h2><p>Add the company name and any notes for this order.</p></div><label for="saveCompanyName">Company name</label><input id="saveCompanyName" name="companyName" type="text" maxlength="120" autocomplete="off" required><label for="saveNotes">Notes <span>(optional)</span></label><textarea id="saveNotes" autocomplete="off" name="notes" maxlength="1000"></textarea><div class="save-actions"><button class="btn" id="cancelSave" type="button">Cancel</button><button class="btn primary" type="submit">Save</button></div></form></dialog>
   <dialog id="csvImportDialog" class="admin-dialog" aria-labelledby="csvImportTitle">
   <div class="admin-form">
     <h2 id="csvImportTitle"></h2>
@@ -570,8 +570,8 @@
         if(!canSaveDraft())return;
         $('saveDialogTitle').textContent=createOrder?'Save changes':'Save purchase order';
         $('saveDialogTitle').nextElementSibling.textContent=createOrder?'Review the company name and notes for this draft.':'Add the company name and any notes for this order.';
-        $('saveCompanyName').value=currentCompanyName;
-        $('saveNotes').value=currentNotes;
+        $('saveCompanyName').value=createOrder ? currentCompanyName : '';
+        $('saveNotes').value=createOrder ? currentNotes : '';
         $('saveDialog').showModal();
         $('saveCompanyName').focus();
       }
