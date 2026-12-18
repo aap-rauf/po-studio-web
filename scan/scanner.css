@@ -281,3 +281,12 @@ header :is(#back,#deleteItem,#deleteSelected,#selectMode):active {background:#ff
 @media (prefers-reduced-motion:reduce) {
   #viewfinder button:active { transform:none; }
 }
+
+#installCard{display:flex;align-items:center;gap:10px;padding:5px 12px;margin-bottom:8px;min-height:56px;background:white;border:1px solid #d1dfd8;border-radius:12px}
+#installCard strong,#installHelp{display:block;line-height:1.3}
+#installCard strong{font-size:15px;font-weight:650}
+#installHelp{font-size:13px;color:#52685d}
+#install{display:flex;align-items:center;justify-content:center;gap:6px;margin-left:auto;min-width:96px;height:44px;padding:0 10px;border:solid transparent;border-width:5px 0;border-radius:7px / 12px;background:#195943 padding-box;color:white;font-size:14px;font-weight:600}
+#install:active{background-color:#124634}
+@media(max-width:359px){#installCard{padding-inline:8px;gap:6px}#install{min-width:80px;padding-inline:6px}}
+@media(display-mode:standalone){#installCard{display:none}}

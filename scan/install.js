@@ -51,10 +51,37 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('pageshow',checkUpdate);
   setInterval(checkUpdate,60000);
 }
+const installCard=document.getElementById('installCard');
 const installButton=document.getElementById('install');
-window.addEventListener('beforeinstallprompt',event=>{
-  event.preventDefault();
-  installButton.hidden=false;
-  installButton.onclick=async()=>{await event.prompt();installButton.hidden=true;};
+const installHelp=document.getElementById('installHelp');
+installCard.querySelector('img').src=document.querySelector('link[rel="icon"]').href;
+const standalone=matchMedia('(display-mode: standalone)');
+let installed=standalone.matches || navigator.standalone;
+function hideInstall(){
+  installCard.hidden=true;
+  installButton.onclick=null;
+}
+window.addEventListener('appinstalled',()=>{
+  installed=true;
+  hideInstall();
 });
-if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone) document.getElementById('installHelp').hidden=false;
+window.addEventListener('beforeinstallprompt',event=>{
+  if(installed || standalone.matches)return;
+  event.preventDefault();
+  installHelp.textContent='Add to home screen';
+  installCard.hidden=installButton.hidden=false;
+  installButton.onclick=async()=>{
+    installButton.onclick=null;
+    try{
+      await event.prompt();
+      hideInstall();
+    }catch{
+      installButton.hidden=true;
+      installHelp.textContent='Open the browser menu to install.';
+    }
+  };
+});
+if(!installed && /iPad|iPhone|iPod/.test(navigator.userAgent)){
+  installHelp.textContent='Tap Share → Add to Home Screen';
+  installCard.hidden=false;
+}
