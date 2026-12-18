@@ -15,6 +15,12 @@ body{font-size:14px;line-height:1.45;background:var(--canvas)}
 .store-search{padding-left:38px}
 .store-option,.store-none,.admin-result-count,.nav-count{font-size:13px}
 .top-actions,.admin-actions,.draft-buttons,.save-actions{gap:8px}
+.top-title:has(#draftBack:not([hidden])){display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#draftBack{font:inherit;color:#246449;border:none;background:none;padding:0;cursor:pointer}
+#draftBack:hover{text-decoration:underline}
+#draftBack span{margin-left:4px;color:#62796e}
+#localStoreForm>label{display:grid;gap:6px;width:100%;min-width:0}
+#localStoreForm input{width:100%;min-width:0;box-sizing:border-box}
 .main .btn,dialog .btn,.admin-actions .btn,.store-search,.admin-search,#draftSort,#draftQuery,#itemSearch{
   height:40px;border-radius:8px;font-size:14px;gap:8px
 }

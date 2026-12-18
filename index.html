@@ -116,13 +116,13 @@
 #sheetInbox .pair-note { color:#52685d; font-size:14px; }
 #sheetInbox .admin-actions { margin:0; }
   </style>
-  <link rel="stylesheet" href="workspace.css?v=6">
+  <link rel="stylesheet" href="workspace.css?v=7">
 </head>
 <body>
   <div class="app" id="app">
     <button class="menu-toggle" id="sidebarToggle" type="button" aria-controls="workspaceSidebar" aria-expanded="false" aria-label="Open navigation" title="Open navigation"><span></span><span></span><span></span></button>
     <aside class="sidebar" id="workspaceSidebar" aria-hidden="true">
-      <div class="brand"><div class="brand-mark">PO</div><div><div class="brand-name">PO Studio</div><div class="brand-sub">Store stock orders</div></div></div>
+      <div class="brand"><div class="brand-mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6 12 2l8 4v12l-8 4-8-4zM4 6l8 4 8-4M12 10v4M8 4l8 4"/><path d="m9 16 2 2 4-4"/></svg></div><div><div class="brand-name">PO Studio</div><div class="brand-sub">Store stock orders</div></div></div>
       <div class="nav-label">Workspace</div><nav class="nav" id="workspaceNav" aria-label="Workspace navigation"><button class="active" id="createTab"><span class="nav-ico"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="nav-text">Create PO</span></button><button id="draftsTab"><span class="nav-ico"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z M8 9h8M8 13h6"/></svg></span><span class="nav-text">Saved drafts</span><span class="nav-count" id="draftCount">0</span></button><button id="adminAddProduct" class="admin-link" type="button"><span class="nav-ico"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 5z M3 7v10l9 5 9-5V7M12 12v10"/></svg></span><span class="nav-text">Products</span></button><button type="button" id="manageStores"><span class="nav-ico" aria-hidden="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l2-6h14l2 6M4 10v10h16V10M8 20v-7h5v7M3 10h18"/></svg></span><span class="nav-text">Stores</span></button></nav>
       <div class="sidebar-signature" aria-label="Rauf">Rauf..</div>
       
@@ -130,7 +130,7 @@
     <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation" aria-hidden="true" tabindex="-1"></button>
     <main class="main" id="mainContent">
       <header class="topbar">
-        <div class="top-title"><h1 id="viewTitle">Create PO</h1></div>
+        <div class="top-title"><button hidden id="draftBack" type="button">Saved drafts <span aria-hidden="true">›</span></button><h1 id="viewTitle">Create PO</h1></div>
         <div class="top-spacer"></div>
         <div class="store-control" id="storeControl"><label for="storeSearch">Select store</label><div class="store-search-wrap"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><input id="storeSearch" class="store-search" type="search" autocomplete="off" placeholder="Search stores..." role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="storeList"><div id="storeList" class="store-list" role="listbox" hidden></div></div></div>
         <div class="top-actions"><button class="btn" id="saveBtn"><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h12l5 5v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M7 3v6h9V3 M7 21v-8h10v8"/></svg><span id="draftActionLabel">Save draft</span><span id="saveDone" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 12l5 5L20 6"/></svg>Saved</span></button><button class="btn" id="sheetOpen" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1M11 18h2"/></svg>Phone scans</button><button class="btn" id="pairPhoneBtn" type="button">▦ Pair phone</button><button class="btn primary" id="exportBtn"><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5 M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span id="downloadLabel">Download CSV</span><span id="downloadDone" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 12l5 5L20 6"/></svg>Done</span></button></div>
@@ -290,7 +290,7 @@
       function setOrderId(){phoneSession=null;orderId='PO-'+crypto.randomUUID();savePairedOrder()}
       function openStoreList(query){const q=(query??'').trim().toLocaleLowerCase();storeResults=STORES.filter(s=>s.name.toLocaleLowerCase().includes(q)||s.id.toLocaleLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));activeStoreIndex=storeResults.length?0:-1;const list=$('storeList');list.replaceChildren();if(!storeResults.length){const none=document.createElement('div');none.className='store-none';none.textContent='No stores found';list.appendChild(none)}else storeResults.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='store-option'+(i===activeStoreIndex?' active':'');b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===activeStoreIndex));b.textContent=s.name;b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>chooseStore(s));list.appendChild(b)});list.hidden=false;$('storeSearch').setAttribute('aria-expanded','true')}
       function closeStoreList(){ $('storeList').hidden=true;$('storeSearch').setAttribute('aria-expanded','false');activeStoreIndex=-1 }
-      function restoreLastStore(){let savedId='';try{savedId=localStorage.getItem("po-studio-last-store-id")||''}catch{}const saved=STORES.find(s=>s.id===savedId);if(!saved){if(savedId)try{localStorage.removeItem("po-studio-last-store-id")}catch{}return}storeId=saved.id;storeName=saved.name;$("storeSearch").value=storeName;}function chooseStore(s){if(items.length&&s.id!==storeId){$('storeSearch').value=storeName;closeStoreList();toast('Start a new PO before changing stores');return}storeId=s.id;storeName=s.name;try{localStorage.setItem("po-studio-last-store-id",storeId)}catch{}$('storeSearch').value=s.name;closeStoreList();if(inventoryRecords.length)buildInventory();dirtyState()}
+      function restoreLastStore(){let savedId='';try{savedId=localStorage.getItem("po-studio-last-store-id")||''}catch{}const saved=STORES.find(s=>s.id===savedId);if(!saved){if(savedId)try{localStorage.removeItem("po-studio-last-store-id")}catch{}return}storeId=saved.id;storeName=saved.name;$("storeSearch").value=storeName;}function chooseStore(s){if(!createOrder&&items.length&&s.id!==storeId){$('storeSearch').value=storeName;closeStoreList();toast('Start a new PO before changing stores');return}storeId=s.id;storeName=s.name;if(!createOrder)try{localStorage.setItem("po-studio-last-store-id",storeId)}catch{}$('storeSearch').value=s.name;closeStoreList();if(inventoryRecords.length)buildInventory();dirtyState()}
       function findCol(regex){return inventoryHeaders.findIndex(h=>regex.test(String(h).trim()))}
       function normalizeBarcode(value){const code=String(value??'').trim().replace(/^0+/,'');return (code||'0').toLocaleLowerCase()}
       const ADMIN_INVENTORY_HEADERS=['Barcode','SKU','Product','Category','Recommended_Stock','Store_ID'];
@@ -366,11 +366,19 @@
         }
       }
       function persistAdminInventory(){inventoryRecords=uniqueCatalogRows(inventoryRecords);const snapshot=JSON.stringify({headers:ADMIN_INVENTORY_HEADERS,records:inventoryRecords});adminInventoryWrite=adminInventoryWrite.then(async()=>{try{localStorage.setItem('po-studio-admin-inventory',await packAdminCatalog(snapshot));return true}catch{toast('Catalog is active but could not be saved in this browser');return false}});return adminInventoryWrite}
+      let backgroundInventory;
       function buildInventory(){
-        inventoryByBarcode=Object.create(null);
-        codesBySku.clear();
+        ({inventoryByBarcode,codesBySku}=indexStore(storeId));
+        backgroundInventory=null;
+      }
+      function phoneInventory(){
+        if(!createOrder || createOrder.storeId===storeId)return {inventoryByBarcode,codesBySku};
+        return backgroundInventory ||= indexStore(createOrder.storeId);
+      }
+      function indexStore(storeId){
+        const inventoryByBarcode=Object.create(null),codesBySku=new Map();
         const b=findCol(/^(bar ?codes?|ean|upc|gtin)$/i),sku=findCol(/^(sku|sku_id|sku id)$/i),product=findCol(/^(product|product name|product_name|item|item name|description)$/i),recommended=findCol(/^(recommended_stock|recommended stock|recommended quantity|target stock)$/i),store=findCol(/^(store_id|store id)$/i);let category=findCol(/^parent[_ ]category$/i);if(category<0)category=findCol(/^(category|category name)$/i);
-        if(b<0||sku<0||product<0)return;
+        if(b<0||sku<0||product<0)return {inventoryByBarcode,codesBySku};
         for(const row of inventoryRecords){
           const rowStore=store>=0?String(row[store]||'').trim():'';
           if(rowStore&&storeId&&rowStore!==storeId)continue;
@@ -389,13 +397,14 @@
           if(!codesBySku.has(product.sku))codesBySku.set(product.sku,[]);
           codesBySku.get(product.sku).push(key);
         }
+        return {inventoryByBarcode,codesBySku};
       }
       function loadInventoryFile(file){const reader=new FileReader();reader.onload=async()=>{const rows=csvRows(String(reader.result||''));if(rows.length<2){toast('The inventory CSV has no product rows');return}const headers=rows[0].map(h=>h.trim()),normalized=normalizeCatalog(headers,rows.slice(1));if(!normalized||!normalized.length){toast('Inventory needs valid Barcode, SKU, and Product rows');return}inventoryHeaders=ADMIN_INVENTORY_HEADERS.slice();inventoryRecords=normalized;buildInventory();await persistAdminInventory();if($('adminView').classList.contains('visible'))renderAdmin();toast(`Inventory loaded · ${inventoryRecords.length} unique inventory rows`)};reader.onerror=()=>toast('Could not read this inventory CSV');reader.readAsText(file)}
       function readDate(d){if(!d)return '';const [y,m,day]=d.split('-');return `${day}/${m}/${y}`}
       
       
       function setSidebarOpen(open){$('app').classList.toggle('sidebar-open',open);$('sidebarToggle').setAttribute('aria-expanded',String(open));$('sidebarToggle').setAttribute('aria-label',open?'Close navigation':'Open navigation');$('sidebarToggle').title=open?'Close navigation':'Open navigation';$('workspaceSidebar').setAttribute('aria-hidden',String(!open));$('sidebarBackdrop').setAttribute('aria-hidden',String(!open));$('mainContent').inert=open;if(open)$('workspaceNav').querySelector('button')?.focus();else $('sidebarToggle').focus()}
-      function showAdmin(){$('sheetOpen').hidden=true;void stopPhonePairing();$('builder').style.display='none';$('itemsCard').style.display='none';$('savedView').classList.remove('visible');$('adminView').classList.remove('products-mode','stores-mode');$('adminView').classList.add('visible');$('app').classList.add('admin-active');$('viewTitle').textContent='Admin';$('createTab').classList.remove('active');$('draftsTab').classList.remove('active');$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active');renderAdmin()}
+      function showAdmin(){$('draftBack').hidden=true;$('sheetOpen').hidden=true;void stopPhonePairing();$('builder').style.display='none';$('itemsCard').style.display='none';$('savedView').classList.remove('visible');$('adminView').classList.remove('products-mode','stores-mode');$('adminView').classList.add('visible');$('app').classList.add('admin-active');$('viewTitle').textContent='Admin';$('createTab').classList.remove('active');$('draftsTab').classList.remove('active');$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active');renderAdmin()}
       function showAdminPage(page){const products=page==='products';setSidebarOpen(false);showAdmin();const view=$('adminView');view.classList.add(products?'products-mode':'stores-mode');$(products?'adminAddProduct':'manageStores').classList.add('active');const contentId=products?'adminInventoryContent':'adminStoresContent',buttonId=products?'toggleInventoryBtn':'toggleStoresBtn',button=$(buttonId);if(button.getAttribute('aria-expanded')!=='true')toggleAdminPanel(contentId,buttonId);$('viewTitle').textContent=products?'Products':'Stores';window.scrollTo({top:0,behavior:'smooth'})}
       function toggleAdminPanel(contentId,buttonId){const content=$(contentId),button=$(buttonId),expanded=button.getAttribute('aria-expanded')!=='true',label=button.getAttribute('aria-controls')==='adminStoresContent'?'stores':'inventory';button.setAttribute('aria-expanded',String(expanded));button.setAttribute('aria-label',(expanded?'Collapse ':'Expand ')+label);button.title=(expanded?'Collapse ':'Expand ')+label;button.firstElementChild.textContent=expanded?'⌃':'⌄';content.hidden=!expanded;button.closest('.admin-card').classList.toggle('is-collapsed',!expanded)}
       function renderAdmin(){
@@ -535,7 +544,7 @@
         if(!createOrder&&!company){toast('Enter a company name');$('saveCompanyName').focus();return}
         const all=drafts(),i=all.findIndex(x=>x.id===orderId);
         if(createOrder && i<0){toast('Draft no longer exists');return}
-        const d={...all[i],id:orderId,phoneSession,updatedAt:new Date().toISOString(),storeId,storeName,companyName:company,notes,items};
+        const d={...all[i],id:orderId,phoneSession,updatedAt:new Date().toISOString(),storeId:createOrder?all[i].storeId:storeId,storeName:createOrder?all[i].storeName:storeName,companyName:company,notes,items};
         if(i>=0)all[i]=d;else all.unshift(d);
         try{localStorage.setItem('po-studio-drafts',JSON.stringify(all))}
         catch{toast('Could not save draft in this browser');return}
@@ -553,8 +562,9 @@
         if(createOrder && orderId===id){openCreateOrder();showDrafts()}
         renderDrafts();
       }
-      function showBuilder(){$('sheetOpen').hidden=!!createOrder;$('builder').style.display='grid';$('itemsCard').style.display='block';$('savedView').classList.remove('visible');$('adminView').classList.remove('visible');$('app').classList.remove('admin-active');$('viewTitle').textContent=createOrder?'Edit draft':'Create PO';resetDraftFeedback();$('createTab').classList.toggle('active',!createOrder);$('draftsTab').classList.toggle('active',!!createOrder);$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active')}
-      function showDrafts(){$('sheetOpen').hidden=true;void stopPhonePairing();$('builder').style.display='none';$('itemsCard').style.display='none';$('savedView').classList.add('visible');$('adminView').classList.remove('visible');$('app').classList.remove('admin-active');$('viewTitle').textContent='Saved drafts';resetDraftFeedback();$('createTab').classList.remove('active');$('draftsTab').classList.add('active');$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active');renderDrafts()}
+      $('draftBack').onclick=showDrafts;
+      function showBuilder(){$('draftBack').hidden=!createOrder;$('sheetOpen').hidden=!!createOrder;$('builder').style.display='grid';$('itemsCard').style.display='block';$('savedView').classList.remove('visible');$('adminView').classList.remove('visible');$('app').classList.remove('admin-active');$('viewTitle').textContent=createOrder?'Edit draft':'Create PO';resetDraftFeedback();$('createTab').classList.toggle('active',!createOrder);$('draftsTab').classList.toggle('active',!!createOrder);$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active')}
+      function showDrafts(){$('draftBack').hidden=true;$('sheetOpen').hidden=true;void stopPhonePairing();$('builder').style.display='none';$('itemsCard').style.display='none';$('savedView').classList.add('visible');$('adminView').classList.remove('visible');$('app').classList.remove('admin-active');$('viewTitle').textContent='Saved drafts';resetDraftFeedback();$('createTab').classList.remove('active');$('draftsTab').classList.add('active');$('manageStores').classList.remove('active');$('adminAddProduct').classList.remove('active');renderDrafts()}
       function renderDrafts(){
         const all=drafts(),list=$('draftList'),q=$('draftQuery').value.trim().toLowerCase();
         const stores=new Map(STORES.map(s=>[s.id,s.name]));
@@ -610,14 +620,14 @@
       function loadDraft(d){
         if(!createOrder){
           createOrder=currentOrder();
-          if(orderId===d.id){
+          if(orderId===d.id && !phoneSession){
             createOrder={...createOrder,orderId:'PO-'+crypto.randomUUID(),phoneSession:null,items:[],
               currentCompanyName:'',currentNotes:'',barcode:'',quantity:'1'};
           }
         }
         displayOrder({
-          orderId:d.id,phoneSession:d.phoneSession||null,storeId:d.storeId,
-          storeName:STORES.find(s=>s.id===d.storeId)?.name||d.storeName||'',
+          orderId:d.id,phoneSession:null,storeId:createOrder.storeId||d.storeId,
+          storeName:createOrder.storeName||STORES.find(s=>s.id===d.storeId)?.name||d.storeName||'',
           currentCompanyName:d.companyName||'',currentNotes:d.notes||'',items:structuredClone(d.items||[])
         });
       }
@@ -707,64 +717,79 @@
       }).observe(document.querySelector('.topbar'));
       await loadAdminData();if(!restorePairedOrder()){if(STORES.length)restoreLastStore();setOrderId();}
       function scanInventoryIssue(barcode){
+        const {inventoryByBarcode}=phoneInventory();
         const key=normalizeBarcode(barcode);
-        if(items.some(it=>it.sku && normalizeBarcode(it.barcode)===key))return '';
+        if((createOrder?.items||items).some(it=>it.sku && normalizeBarcode(it.barcode)===key))return '';
         const product=inventoryByBarcode[key];
         return !product?'Barcode not in inventory':product.ambiguous?'Matches multiple products':'';
       }
       await setupPhoneInbox({
         checkBarcode:barcode=>{
+          const {inventoryByBarcode,codesBySku}=phoneInventory();
           const reason=scanInventoryIssue(barcode);
           const product=inventoryByBarcode[normalizeBarcode(barcode)];
           const match=!reason && product && !product.ambiguous ? product : null;
           return {reason,name:match?.product,aliases:match ? codesBySku.get(match.sku) : undefined};
         },
-        currentStore:()=>createOrder?'':storeId,
-        storeLabel:()=>storeName,
+        currentStore:()=>createOrder?.storeId??storeId,
+        storeLabel:()=>createOrder?.storeName??storeName,
         notify:toast,
         savePairing:savePairedOrder,
         session:create=>{
+          if(createOrder){
+            if(create && createOrder.storeId && createOrder.phoneSession?.store!==createOrder.storeId)
+              createOrder.phoneSession={store:createOrder.storeId,room:'po-'+crypto.randomUUID(),key:crypto.randomUUID(),receipts:{}};
+            return createOrder.phoneSession;
+          }
           if(create && (!phoneSession?.room || phoneSession.store!==storeId)){
             phoneSession={store:storeId,room:'po-'+crypto.randomUUID(),key:crypto.randomUUID(),receipts:{}};
           }
           return phoneSession?.store===storeId && phoneSession.room ? phoneSession : null;
         },
-        rows:()=>items.map(it=>{
+        rows:()=>(createOrder?.items||items).map(it=>{
+          const {codesBySku}=phoneInventory();
           const codes=codesBySku.get(it.sku);
           return {code:it.barcode,name:it.product,qty:Number(it.modifiedStock)||0,
             aliases:codes?.filter(code=>code!==normalizeBarcode(it.barcode))};
         }),
         apply:change=>{
+          const {inventoryByBarcode}=phoneInventory();
+          const target=createOrder||currentOrder();
+          const rows=target.items.slice();
           const {id,barcode,action,qty}=change;
           if(typeof id!=='string' || !/^[a-f0-9-]{36}$/.test(id) || typeof barcode!=='string' || barcode.length>128 ||
              !['add','set','delete'].includes(action) || !Number.isSafeInteger(qty) || qty<0 || qty>999999)throw Error('Invalid scan.');
-          const receipts=phoneSession.receipts ||= {};
+          const receipts=target.phoneSession.receipts ||= {};
           if(Object.hasOwn(receipts,id))return;
           const product=inventoryByBarcode[normalizeBarcode(barcode)];
-          let index=items.findIndex(it=>normalizeBarcode(it.barcode)===normalizeBarcode(barcode) || (product && it.sku===product.sku));
-          if(action!=='delete' && !items[index]?.sku && (!product || product.ambiguous)){
+          let index=rows.findIndex(it=>normalizeBarcode(it.barcode)===normalizeBarcode(barcode) || (product && it.sku===product.sku));
+          if(action!=='delete' && !rows[index]?.sku && (!product || product.ambiguous)){
             const reason=scanInventoryIssue(barcode);
-            if(!product)return reason;
+            if(!product||createOrder)return reason;
             const issue=$('phoneIssue');
             issue.textContent=barcode+' · '+reason;issue.hidden=false;
             return reason;
           }
-          const before=items;
-          items=items.slice();
           if(action==='delete'){
-            if(index>=0)items.splice(index,1);
+            if(index>=0)rows.splice(index,1);
           }else{
-            const existing=items[index];
+            const existing=rows[index];
             const details=product && !product.ambiguous
               ? {barcode:existing?.barcode || product.barcode,sku:product.sku,product:product.product,category:product.category,recommended:product.recommended}
               : {barcode,sku:'',product:'Barcode not in inventory',category:'',recommended:0};
             const it=existing?.sku ? existing : {reason:'',expectedDate:'',...existing,...details};
             const modifiedStock=qty+(action==='add' ? Number(it.modifiedStock)||0 : 0);
-            items[index>=0?index:items.length]={...it,modifiedStock};
+            rows[index>=0?index:rows.length]={...it,modifiedStock};
           }
           receipts[id]=true;
-          try {persistDirectOrder();}
-          catch {items=before;delete receipts[id];throw Error('Desktop storage is full. Scan is still pending.');}
+          try {localStorage.setItem('po-direct-desktop-'+target.orderId,JSON.stringify({items:rows,phoneSession:target.phoneSession}));}
+          catch {delete receipts[id];throw Error('Desktop storage is full. Scan is still pending.');}
+          if(createOrder){
+            createOrder.items=rows;
+            try{sessionStorage.setItem(snapshotKey,JSON.stringify(createOrder))}catch{}
+            return;
+          }
+          items=rows;
           render(action==='delete'?null:items[index>=0?index:items.length-1]);resetDraftFeedback();
           try{sessionStorage.setItem(snapshotKey,JSON.stringify({...currentOrder(),createOrder}));}catch{}
         }
