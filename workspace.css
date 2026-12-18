@@ -87,6 +87,11 @@ tbody tr:hover{background:#f5f9f6}
 .draft-totals span{white-space:nowrap}
 .draft-totals span+span{border-inline-start:1px solid #cad9d1;padding-inline-start:12px}
 .draft-info :is(strong,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.draft-info .draft-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 14px;line-height:1.45}
+.draft-meta :is(.draft-store,.draft-saved){margin:0;white-space:normal;overflow-wrap:anywhere}
+.draft-meta .draft-store{color:#294d40;font-weight:500}
+.draft-meta .draft-saved{color:#50665d;font-size:13px;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.draft-info .draft-meta{flex-direction:column}}
 .draft-buttons .btn{width:40px;padding:0}
 .draft-buttons button:last-child{color:#aa3030}
 #storeQuery{width:min(100%,430px);margin-bottom:12px}

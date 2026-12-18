@@ -116,7 +116,7 @@
 #sheetInbox .pair-note { color:#52685d; font-size:14px; }
 #sheetInbox .admin-actions { margin:0; }
   </style>
-  <link rel="stylesheet" href="workspace.css?v=7">
+  <link rel="stylesheet" href="workspace.css?v=8">
 </head>
 <body>
   <div class="app" id="app">
@@ -592,7 +592,10 @@
           row.className='draft-row';
           row.innerHTML=`<button class="draft-open" type="button"><span class="draft-info">
             <strong>${escapeText(title)}</strong>
-            <span>${escapeText(store)} · ${Number.isFinite(Date.parse(d.updatedAt))?dates.format(new Date(d.updatedAt)):'Date unavailable'}</span>
+            <span class="draft-meta">
+              ${title!==store?'<span class="draft-store">'+escapeText(store)+'</span>':''}
+              <span class="draft-saved">${Number.isFinite(Date.parse(d.updatedAt))?'Saved '+dates.format(new Date(d.updatedAt)):'Save date unavailable'}</span>
+            </span>
             ${d.notes?'<span class="draft-note">'+escapeText(d.notes)+'</span>':''}
             </span></button>
             <span class="draft-totals"><span>${d.items.length.toLocaleString()} ${d.items.length===1?'SKU':'SKUs'}</span><span>${units.toLocaleString()} ${units===1?'unit':'units'}</span></span>
