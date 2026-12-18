@@ -54,7 +54,7 @@ if ('serviceWorker' in navigator) {
 const installCard=document.getElementById('installCard');
 const installButton=document.getElementById('install');
 const installHelp=document.getElementById('installHelp');
-installCard.querySelector('img').src=document.querySelector('link[rel="icon"]').href;
+
 const standalone=matchMedia('(display-mode: standalone)');
 let installed=standalone.matches || navigator.standalone;
 function hideInstall(){
