@@ -95,8 +95,15 @@ main h2{font-weight:600;margin-bottom:16px}.scanSummary{font-size:13px;font-vari
 header .selection{max-width:36rem;margin:0 auto;padding:6px 16px;align-items:center;min-height:56px}
 @media(max-width:380px){.pair-panel{padding-inline:8px;column-gap:4px}.pair-panel .pair-heading{gap:4px;padding-right:20px}.pair-panel #pairScanner{font-size:13px;padding-inline:8px}.pair-panel #syncState{gap:3px;font-size:12px}}
 
-#selectedCount{color:white;font-weight:500;font-variant-numeric:tabular-nums}
-#selectAll{color:white;background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+header .selection{flex-wrap:nowrap;gap:4px;padding-inline:8px}
+#selectedCount{flex:1;min-width:0;color:white;font-family:inherit;font-size:14px;font-weight:500;line-height:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#selectAll{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;min-width:104px;padding:0 6px;color:white;background:transparent;border:0;font-size:14px;font-weight:500;white-space:nowrap}
+#selectAll::before{content:"";width:18px;height:18px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:4px}
+#selectAll[aria-checked=mixed]::before{background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h10' stroke='%23173b31' stroke-width='2'/%3E%3C/svg%3E") center/16px no-repeat}
+#selectAll[aria-checked=true]::before{background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='%23173b31' stroke-width='2'/%3E%3C/svg%3E") center/16px no-repeat}
+#selectAll:active{background:#ffffff20}
+#selectAll:focus-visible{outline:2px solid white}
+@media(max-width:360px){#selectAll{min-width:92px;padding-inline:2px;gap:6px}#selectedCount,#selectAll{font-size:13px}}
 .selectionCheck{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;box-sizing:border-box;border:2px solid #607469;border-radius:4px}
 .itemRow[aria-pressed="true"] .selectionCheck{background:#195944;border-color:#195944;color:white}
 .itemRow[aria-pressed="true"] .selectionCheck::after{content:"";width:5px;height:10px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}

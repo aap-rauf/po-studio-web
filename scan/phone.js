@@ -471,7 +471,7 @@ history.scrollRestoration='manual';
 const toggleSearch=el('toggleSearch');
 let searchOpen=false;
 function updateSearch(size){
-  if(size<10){
+  if(size<10 && !selecting){
     searchOpen=false;
     search.value='';
   }
@@ -502,6 +502,7 @@ function renderItems(){
   const groups=balances();
   updateSearch(groups.size);
   const query=search.value.trim().toLowerCase();
+  const visible=new Set();
   const list=el('items'), focusedBarcode=document.activeElement?.dataset.scanBarcode;
   const pendingCodes=new Set(state.pending.map(op=>barcodeKey(op.barcode)));
   let focusRow;
@@ -512,6 +513,7 @@ function renderItems(){
     const name=scanName(barcode);
     const unmatched=name==='Barcode not in inventory';
     if(query && !barcode.toLowerCase().includes(query) && !name.toLowerCase().includes(query))continue;
+    visible.add(barcode);
     title.textContent=unmatched?barcode:name;
     detail.append(title);
     const label=document.createElement(unmatched?'span':'small');
@@ -561,15 +563,21 @@ function renderItems(){
   list.append(rows);
   el('noMatches').hidden=!query || list.childElementCount>0;
   el('newItem').hidden=selecting || !paired;
-  el('selectAll').textContent=query?'Select results':'Select all';
-  for(const barcode of selected)if(!groups.has(barcode))selected.delete(barcode);
+  for(const barcode of selected)if(!visible.has(barcode))selected.delete(barcode);
+  const all=visible.size>0 && selected.size===visible.size;
+  const toggle=el('selectAll');
+  toggle.textContent=all?'Clear all':'Select all';
+  toggle.disabled=!visible.size;
+  toggle.setAttribute('aria-checked',all?'true':selected.size?'mixed':'false');
+  toggle.setAttribute('aria-label',toggle.textContent+(query?' matching results':' items'));
   if(!groups.size){selecting=false;selected.clear();}
   if(deletion && (deletion.trigger===el("deleteSelected") ? !selecting || selected.size!==deletion.codes.length || deletion.codes.some(code=>!selected.has(code)) : !groups.has(editing)))dismissDelete();
   focusRow?.focus({preventScroll:true});
   el('storeHeader').hidden=selecting;
   el('selectionBar').hidden=!selecting;el('selectMode').hidden=!selecting;
   el('selectAll').hidden=!selecting;el('deleteSelected').hidden=!selecting;
-  el('selectedCount').textContent=selected.size+' selected';
+  const scope=query?(visible.size===1?' result':' results'):'';
+  el('selectedCount').textContent=selected.size+' of '+visible.size+scope+' selected';
   el('deleteSelected').disabled=!selected.size;
   el('empty').hidden=groups.size>0 || !!query;el('itemCount').textContent=groups.size+(groups.size===1?' item':' items');updateSyncState();
 }
@@ -598,7 +606,13 @@ el('selectMode').onclick=()=>{
   if(history.state?.selection){history.back();return;}
   selecting=false;selected.clear();renderItems();el('items').querySelector('button')?.focus({preventScroll:true});
 };
-el('selectAll').onclick=()=>{for(const row of el("items").querySelectorAll(".itemRow"))selected.add(row.dataset.scanBarcode);renderItems();};
+el('selectAll').onclick=()=>{
+  const rows=el('items').querySelectorAll('.itemRow');
+  const clear=rows.length===selected.size;
+  selected.clear();
+  if(!clear)for(const row of rows)selected.add(row.dataset.scanBarcode);
+  renderItems();
+};
 const deleteCard=el('deletePrompt');
 let pressedOutsideDelete=false;
 function onDeleteBackdrop(event){
