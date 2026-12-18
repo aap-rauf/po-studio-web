@@ -117,6 +117,12 @@
 #sheetInbox .admin-actions { margin:0; }
   </style>
   <link rel="stylesheet" href="workspace.css?v=8">
+  <style>
+    #workspaceSidebar .brand{gap:12px;padding:4px 8px 18px;margin-bottom:14px;border-bottom:1px solid #ffffff29}
+    #workspaceSidebar .brand-mark,#workspaceSidebar .brand-mark svg{width:40px;height:40px}
+    #workspaceSidebar .brand-name{font-size:19px;font-weight:700;letter-spacing:-.4px;color:white}
+    #workspaceSidebar .brand-sub{font-size:12px;line-height:1.35;color:#c2d8ce;margin-top:2px}
+  </style>
 </head>
 <body>
   <div class="app" id="app">
@@ -551,13 +557,21 @@
       async function openPhonePairing(){if(location.protocol!=='https:'){toast('Open the hosted HTTPS PO Studio page to pair a phone');return}if(!storeId){toast('Select a store before pairing a phone');$('storeSearch').focus();return}await stopPhonePairing();$('phonePairStore').textContent=storeName;$('phonePairQr').replaceChildren();$('phonePairLink').hidden=true;$('phonePairStatus').textContent='Creating a temporary secure link…';$('phonePairDialog').showModal();try{const response=await fetch('/api/pairs',{method:'POST'}),body=await response.json();if(!response.ok)throw new Error(body.error||'Could not create a pairing link');phonePair={id:body.pairId,key:body.desktopKey};const link=$('phonePairLink');link.href=body.mobileUrl;link.textContent=body.mobileUrl;link.hidden=false;let qrReady=false;try{const qrResponse=await fetch('/api/pairs/'+encodeURIComponent(phonePair.id)+'/qr?key='+encodeURIComponent(phonePair.key));if(!qrResponse.ok)throw new Error('Could not generate QR');const qrBlob=await qrResponse.blob();phoneQrObjectUrl=URL.createObjectURL(qrBlob);const qrImage=document.createElement('img');qrImage.alt='Phone pairing QR';qrImage.width=210;qrImage.height=210;qrImage.src=phoneQrObjectUrl;$('phonePairQr').replaceChildren(qrImage);qrReady=true}catch{}$('phonePairStatus').textContent=qrReady?'Waiting for the phone to scan this QR code…':'QR rendering is unavailable. Open the secure link shown below on your phone.';phoneEvents=new EventSource('/api/pairs/'+encodeURIComponent(phonePair.id)+'/events?key='+encodeURIComponent(phonePair.key));phoneEvents.addEventListener('status',event=>{const data=JSON.parse(event.data);if(data.phoneConnected)$('phonePairStatus').textContent='Phone connected. Scan a product barcode.'});phoneEvents.addEventListener('phone-connected',()=>$('phonePairStatus').textContent='Phone connected. Scan a product barcode.');phoneEvents.addEventListener('scan',event=>{const data=JSON.parse(event.data);if(addScanned(data.barcode,data.quantity))$('phonePairStatus').textContent='Scan received · '+data.quantity+' units · '+data.barcode});phoneEvents.addEventListener('closed',()=>{$('phonePairStatus').textContent='Pairing was closed.';phoneEvents.close();phoneEvents=null;phonePair=null});phoneEvents.onerror=()=>{if(phonePair)$('phonePairStatus').textContent='Connection interrupted. Reconnecting…'}}catch(error){$('phonePairStatus').textContent=error.message;toast(error.message)}}
       async function stopPhonePairing(){const pair=phonePair;phonePair=null;if(phoneEvents){phoneEvents.close();phoneEvents=null}if(phoneQrObjectUrl){URL.revokeObjectURL(phoneQrObjectUrl);phoneQrObjectUrl=null}if($('phonePairDialog').open)$('phonePairDialog').close();if(pair){try{await fetch('/api/pairs/'+encodeURIComponent(pair.id)+'/close?key='+encodeURIComponent(pair.key),{method:'POST'})}catch{}}}
       function drafts(){try{return JSON.parse(localStorage.getItem('po-studio-drafts')||'[]')}catch{return []}}
-      function openSaveDialog(){if(createOrder)return saveDraft();if(!storeId){toast('Select a store before saving');return}$('saveCompanyName').value=currentCompanyName;$('saveNotes').value=currentNotes;$('saveDialog').showModal();$('saveCompanyName').focus()}
+      function openSaveDialog(){
+        if(!createOrder&&!storeId){toast('Select a store before saving');return}
+        $('saveDialogTitle').textContent=createOrder?'Save changes':'Save purchase order';
+        $('saveDialogTitle').nextElementSibling.textContent=createOrder?'Review the company name and notes for this draft.':'Add the company name and any notes for this order.';
+        $('saveCompanyName').value=currentCompanyName;
+        $('saveNotes').value=currentNotes;
+        $('saveDialog').showModal();
+        $('saveCompanyName').focus();
+      }
       function saveDraft(event){
         event?.preventDefault();
-        if(!storeId){toast('Select a store before saving');return}
-        const company=createOrder?currentCompanyName:$('saveCompanyName').value.trim();
-        const notes=createOrder?currentNotes:$('saveNotes').value.trim();
-        if(!createOrder&&!company){toast('Enter a company name');$('saveCompanyName').focus();return}
+        if(!createOrder&&!storeId){toast('Select a store before saving');return}
+        const company=$('saveCompanyName').value.trim();
+        const notes=$('saveNotes').value.trim();
+        if(!company){$('saveCompanyName').value='';$('saveCompanyName').reportValidity();return}
         const all=drafts(),i=all.findIndex(x=>x.id===orderId);
         if(createOrder && i<0){toast('Draft no longer exists');return}
         const d={...all[i],id:orderId,phoneSession,updatedAt:new Date().toISOString(),storeId:createOrder?all[i].storeId:storeId,storeName:createOrder?all[i].storeName:storeName,companyName:company,notes,items};
