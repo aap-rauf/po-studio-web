@@ -142,7 +142,13 @@ main {padding-top:12px}
 #syncState[data-waiting="true"] :not(#itemCount),[data-link="unpaired"] #syncState,
 #pairDetail:empty,#listPage:has(#pairScanner:not([hidden])) #empty {display:none}
 .pair-panel p {margin:0;font-size:14px;color:#465c52}
-#pairScanner {margin-left:auto;min-height:44px;padding:0 10px;gap:6px;justify-content:center;background:#195943;color:white;font-size:15px;font-weight:600;border:0}
+#pairScanner {position:relative;isolation:isolate;margin-left:auto;min-height:44px;min-width:96px;padding:0 10px;gap:6px;justify-content:center;background:transparent;color:white;font-size:14px;font-weight:500;border:0}
+#pairScanner::before{content:"";position:absolute;inset:5px 0;box-sizing:border-box;z-index:-1;border-radius:7px;background:#195943}
+#pairScanner svg{width:16px;height:16px}
+[data-link=connecting] #pairScanner{color:#195943}
+[data-link=connecting] #pairScanner::before{background:#fff;border:1px solid #b8cdc3}
+#pairScanner:active::before{background:#124634}
+[data-link=connecting] #pairScanner:active::before{background:#edf5f1}
 #toggleSearch {margin-left:auto}
 #back,#deleteItem,#deleteSelected,#selectMode,#toggleSearch {display:grid;place-items:center;flex:0 0 44px;padding:0;background:transparent;border:0;color:white}
 header :is(#back,#deleteItem,#deleteSelected,#selectMode) {height:44px}
