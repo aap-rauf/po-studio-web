@@ -934,13 +934,16 @@ async function startCamera(canRetry=true){
     const s25Ultra=await galaxyS25Ultra;
     if(reader!==current)return;
     starting=(async()=>{
-      const devices=await navigator.mediaDevices.enumerateDevices();
+      const devices=await navigator.mediaDevices.enumerateDevices().catch(()=>[]);
       if(reader!==current)return;
       const available=devices.filter(d=>d.kind==='videoinput' && d.deviceId && d.label)
         .map(d=>({id:d.deviceId,label:d.label}));
       // Some browsers briefly hide device labels after releasing a camera.
       if(available.length)cameras=available;
-      if(!cameras.length)cameras=await Html5Qrcode.getCameras();
+      if(!cameras.length)cameras=await Html5Qrcode.getCameras().catch(error=>{
+        if(/denied|notallowed|permission/i.test(String(error)))throw error;
+        return [];
+      });
       cameras.sort((a,b)=>cameraRank(a,s25Ultra)-cameraRank(b,s25Ultra));
       if(reader!==current)return;
       const preferred=cameras.length===1 ? cameras[0] : cameras.find(camera=>
@@ -978,13 +981,15 @@ async function startCamera(canRetry=true){
       function startWithQuality(camera, selection){
         return current.start(camera,{...config,videoConstraints:{...selection,...quality}},onCode);
       }
-      if(preferred?.id){
-        try{await startWithQuality(preferred.id,{deviceId:{exact:preferred.id}});return;}
-        catch(error){if(!/notfound|overconstrained|device not found/i.test(String(error)))throw error;}
+      // Try the requested lens first, then other cameras in ranked order.
+      for(const camera of preferred?[preferred,...cameras.filter(c=>c!==preferred)]:cameras){
+        if(reader!==current)return;
+        if(!camera.id)continue;
+        try{await startWithQuality(camera.id,{deviceId:{exact:camera.id}});return;}
+        catch(error){if(/denied|notallowed|permission/i.test(String(error)))throw error;}
       }
       if(reader!==current)return;
-      const facing={facingMode:{exact:cameraSide}};
-      const fallback=cameraSide==='user'?facing:{facingMode:'environment'};
+      const fallback={facingMode:cameraSide};
       try{await startWithQuality(fallback,fallback);}
       catch(error){
         if(reader!==current || !/overconstrained|constraint|notreadable/i.test(String(error)))throw error;
@@ -1003,12 +1008,6 @@ async function startCamera(canRetry=true){
       preview.requestVideoFrameCallback(onFrame);
     }
     const track=preview?.srcObject?.getVideoTracks()[0];
-    const activeDevice=cameras.find(camera=>camera.id===track?.getSettings?.().deviceId);
-    if(isUltraWide(track?.label) || isUltraWide(activeDevice?.label)){
-      await stopCamera();
-      (pairingCamera?pairingMessage:message)('Main rear camera unavailable.');
-      return;
-    }
     const capabilities=track?.getCapabilities?.();
     const zoom=capabilities?.zoom;
     const rear1x=s25Ultra && cameraSide==='environment' && zoom?.min<=1 && zoom.max>=1;
