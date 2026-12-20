@@ -1,3 +1,54 @@
+// Both GitHub Pages apps share this read-only feed cache. Never store local overrides here.
+const sharedSheet = (() => {
+  const base = 'https://docs.google.com/spreadsheets/d/1vtZ2Xmb4eKPFs_v-D-nVNAm2_d2TtqqaMFO93TtaKxM/gviz/tq?headers=1&tqx=out:json&';
+  const feeds = {
+    products: ['gid=194156590&range=A1:D', ['sku','product name','barcodes']],
+    stores: ['gid=97757198&range=A1:B', ['store name','store id']]
+  };
+  const db = new Promise((resolve,reject)=>{
+    const req=indexedDB.open('shared-store-directory-v1',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('feeds');
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=req.onblocked=()=>reject(req.error);
+  }).catch(()=>null);
+  async function cache(key,value){
+    const conn=await db;
+    if(!conn)return;
+    return new Promise((resolve,reject)=>{
+      const tx=conn.transaction('feeds',value?'readwrite':'readonly');
+      const store=tx.objectStore('feeds');
+      const req=value?store.put(value,key):store.get(key);
+      tx.oncomplete=()=>resolve(req.result);
+      tx.onabort=tx.onerror=()=>reject(tx.error);
+    }).catch(()=>null);
+  }
+  async function read(key,force=false){
+    const previous=await cache(key);
+    if(!force && previous && Date.now()-previous.at<870000)return previous;
+    try{
+      const [query,headers]=feeds[key];
+      const response=await fetch(base+query,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
+      if(!response.ok)throw Error('Sheet unavailable');
+      const text=await response.text();
+      const result=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+      const table=result.table;
+      if(!headers.every((h,i)=>table?.cols[i]?.label.trim().toLowerCase()===h))throw Error('Unexpected sheet headers');
+      const category=/^(parent[ _])?category$/i.test(table.cols[3]?.label?.trim());
+      const rows=table.rows.map(r=>headers.map((_,i)=>String(r.c[i]?.v??'').trim())
+        .concat(category?[String(r.c[3]?.v??'').trim()]:[])).filter(r=>r[0]&&r[1]);
+      if(!rows.length || (key==='products'&&!rows.some(r=>r[2]&&r[0]!=='VVVVVV'&&r[0]!=='DISLO')))throw Error('Empty sheet');
+      const fresh={at:Date.now(),version:result.sig,rows};
+      await cache(key,fresh);
+      return fresh;
+    }catch(e){
+      if(!previous)throw e;
+      return {...previous,offline:true};
+    }
+  }
+  return {cache,read:(key,force)=>navigator.locks?.request?
+    navigator.locks.request('shared-sheet-'+key,()=>read(key,force)):read(key,force)};
+})();
+
 const el = id => document.getElementById(id);
 const message = text => el('status').textContent=text;
 const pairingMessage=text=>el('pairDetail').textContent=text.replace('Relay unavailable','Phone pairing unavailable');
@@ -407,16 +458,32 @@ async function loadNames(){
       const bytes=Uint8Array.from(atob(saved.data),c=>c.charCodeAt(0));
       saved=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
     }
-    let records=saved?.records;
-    if(!Array.isArray(records)){
+    const local=new Map();
+    function collect(rows){
+      const layer=new Map();
+      for(const [codes,,name,,,store] of rows){
+        if(store && store!==device.store)continue;
+        for(const code of String(codes).split(/[,;|\n]+/)){
+          const k=barcodeKey(code);
+          if(k)layer.set(k,layer.has(k)&&layer.get(k)!==name?'':name);
+        }
+      }
+      for(const [key,name] of layer)if(!local.has(key))local.set(key,name);
+    }
+    collect(saved?.manual||[]);
+    collect(saved?.records||[]);
+    for(const [key,name] of local)if(!names.has(key))names.set(key,name);
+    const cached=await sharedSheet.cache('products');
+    const feed=cached || await sharedSheet.read('products').catch(()=>null);
+    if(feed){
+      collect(feed.rows.filter(([sku])=>sku!=='VVVVVV'&&sku!=='DISLO').map(([sku,name,codes])=>[codes,sku,name]));
+    }else{
       const response=await fetch('product-names.json');
-      if(!response.ok)throw Error('Catalog unavailable');
-      records=(await response.json()).map(([codes,name])=>[codes,null,name]);
+      if(!response.ok)throw Error('Inventory unavailable');
+      collect((await response.json()).map(([codes,name])=>[codes,null,name]));
     }
-    for(const [codes,,name,,,store] of records){
-      if(store && store!==device.store)continue;
-      for(const code of String(codes).split(/[,;|\n]+/)){const k=barcodeKey(code);if(k)names.set(k,names.has(k)&&names.get(k)!==name?'':name);}
-    }
+    for(const [key,name] of local)if(!names.has(key))names.set(key,name);
+    if(cached && Date.now()-cached.at>=900000)void sharedSheet.read('products').catch(()=>{});
   } catch {}
   if(!ready && !editing && !el('formPage').hidden && el('barcode').value.trim() && !el('barcodeNotice').dataset.tone)previewProduct();
   renderItems();

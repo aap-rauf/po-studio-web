@@ -151,7 +151,7 @@
           </div><div class="table-wrap"><table class="items-table"><colgroup><col style="width:15%"><col style="width:12%"><col style="width:38%"><col style="width:16%"><col hidden><col style="width:15%"><col hidden><col hidden><col style="width:4%"></colgroup><thead><tr><th>Barcode</th><th>SKU</th><th>Product</th><th>Category</th><th hidden>Recommended</th><th>Quantity</th><th hidden>Reason</th><th hidden>Expected delivery</th><th></th></tr></thead><tbody id="itemsBody"></tbody></table><div id="itemMiss" class="empty-items" hidden>No matching items</div><div class="empty-items" id="emptyItems"><b>Your order is empty</b>Enter a barcode above, or use Phone scans to scan with your camera.</div></div><div class="items-footer"><button id="clearItems"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>Clear all items</button></div></section>
         <section class="saved-view" id="savedView"><div class="saved-head"><input type="search" id="draftQuery" aria-label="Search drafts" placeholder="Search drafts">
           <select id="draftSort" aria-label="Sort drafts"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="store">Store name</option><option value="units">Most units</option></select><button type="button" class="btn" id="newOrderBtn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Start new PO</button></div><div class="draft-list" id="draftList"></div></section>
-        <section class="admin-view" id="adminView"><div class="admin-intro"><h2>Admin</h2><p>Use the sidebar to manage products or view stores. Changes stay in this browser.</p></div><section class="card admin-card is-collapsed stores-card"><div class="admin-card-head"><h3>Stores <span class="admin-result-count" id="adminStoreCount">0</span></h3><div class="admin-actions"><button class="btn" id="refreshStores" type="button" aria-live="polite"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5M21 14a9 9 0 0 1-15 5l-3-3m0 5v-5h5"/></svg><span class="refresh-label">Refresh</span><span id="refreshDone" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 12l5 5L20 6"/></svg>Done</span><span id="refreshRetry" hidden>Retry</span></button><button class="btn primary" id="addLocalStore" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Add store</button><button class="btn admin-collapse" id="toggleStoresBtn" type="button" aria-expanded="false" aria-controls="adminStoresContent" aria-label="Expand stores" title="Expand stores"><span aria-hidden="true">⌄</span></button></div></div><div class="admin-collapsible" id="adminStoresContent" hidden><input type="search" class="admin-search" id="storeQuery" placeholder="Search store name or ID" aria-label="Search stores"><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Store name</th><th>Store ID</th></tr></thead><tbody id="adminStoresBody"></tbody></table></div><div class="admin-empty" id="adminStoresEmpty" hidden>No matching stores.</div></div></section><section class="card admin-card is-collapsed products-card"><div class="admin-card-head"><h3>Inventory</h3><div class="admin-card-controls"><span class="admin-result-count" id="adminInventoryCount"></span><button class="btn admin-collapse" id="toggleInventoryBtn" type="button" aria-expanded="false" aria-controls="adminInventoryContent" aria-label="Expand inventory" title="Expand inventory"><span aria-hidden="true">⌄</span></button></div></div><div class="admin-collapsible" id="adminInventoryContent" hidden><div class="admin-toolbar"><input class="admin-search" id="adminInventorySearch" aria-label="Search inventory" type="search" placeholder="Search barcode, SKU, product or category"><button id="importProducts" class="btn" type="button" aria-haspopup="dialog"><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Import products</button><button class="btn primary" id="addProductBtn" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Add product</button></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>SKU</th><th>Product</th><th>Barcode(s)</th><th>Category</th></tr></thead><tbody id="adminInventoryBody"></tbody></table></div><div class="admin-empty" id="adminInventoryEmpty" hidden>No matching SKUs.</div></div></section></section>
+        <section class="admin-view" id="adminView"><div class="admin-intro"><h2>Admin</h2><p>Use the sidebar to manage products or view stores. Changes stay in this browser.</p></div><section class="card admin-card is-collapsed stores-card"><div class="admin-card-head"><h3>Stores <span class="admin-result-count" id="adminStoreCount">0</span></h3><div class="admin-actions"><button class="btn" id="refreshStores" type="button" aria-live="polite"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5M21 14a9 9 0 0 1-15 5l-3-3m0 5v-5h5"/></svg><span class="refresh-label">Refresh</span><span id="refreshDone" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 12l5 5L20 6"/></svg>Done</span><span id="refreshRetry" hidden>Retry</span></button><button class="btn primary" id="addLocalStore" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Add store</button><button class="btn admin-collapse" id="toggleStoresBtn" type="button" aria-expanded="false" aria-controls="adminStoresContent" aria-label="Expand stores" title="Expand stores"><span aria-hidden="true">⌄</span></button></div></div><div class="admin-collapsible" id="adminStoresContent" hidden><input type="search" class="admin-search" id="storeQuery" placeholder="Search store name or ID" aria-label="Search stores"><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Store name</th><th>Store ID</th></tr></thead><tbody id="adminStoresBody"></tbody></table></div><div class="admin-empty" id="adminStoresEmpty" hidden>No matching stores.</div></div></section><section class="card admin-card is-collapsed products-card"><div class="admin-card-head"><h3>Inventory</h3><div class="admin-card-controls"><span class="admin-result-count" id="adminInventoryCount"></span><button class="btn admin-collapse" id="toggleInventoryBtn" type="button" aria-expanded="false" aria-controls="adminInventoryContent" aria-label="Expand inventory" title="Expand inventory"><span aria-hidden="true">⌄</span></button></div></div><div class="admin-collapsible" id="adminInventoryContent" hidden><div class="admin-toolbar"><input class="admin-search" id="adminInventorySearch" aria-label="Search inventory" type="search" placeholder="Search barcode, SKU, product or category"><button type="button" class="btn" id="refreshProducts">Refresh</button><button id="importProducts" class="btn" type="button" aria-haspopup="dialog"><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Import products</button><button class="btn primary" id="addProductBtn" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Add product</button></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>SKU</th><th>Product</th><th>Barcode(s)</th><th>Category</th></tr></thead><tbody id="adminInventoryBody"></tbody></table></div><div class="admin-empty" id="adminInventoryEmpty" hidden>No matching SKUs.</div></div></section></section>
       </div>
     </main>
   </div>
@@ -312,7 +312,7 @@
       function setOrderId(){phoneSession=null;orderId='PO-'+crypto.randomUUID();savePairedOrder()}
       function openStoreList(query){const q=(query??'').trim().toLocaleLowerCase();storeResults=STORES.filter(s=>s.name.toLocaleLowerCase().includes(q)||s.id.toLocaleLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));activeStoreIndex=storeResults.length?0:-1;const list=$('storeList');list.replaceChildren();if(!storeResults.length){const none=document.createElement('div');none.className='store-none';none.textContent='No stores found';list.appendChild(none)}else storeResults.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='store-option'+(i===activeStoreIndex?' active':'');b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===activeStoreIndex));b.textContent=s.name;b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>chooseStore(s));list.appendChild(b)});list.hidden=false;$('storeSearch').setAttribute('aria-expanded','true')}
       function closeStoreList(){ $('storeList').hidden=true;$('storeSearch').setAttribute('aria-expanded','false');activeStoreIndex=-1 }
-      function restoreLastStore(){let savedId='';try{savedId=localStorage.getItem("po-studio-last-store-id")||''}catch{}const saved=STORES.find(s=>s.id===savedId);if(!saved){if(savedId)try{localStorage.removeItem("po-studio-last-store-id")}catch{}return}storeId=saved.id;storeName=saved.name;$("storeSearch").value=storeName;}function chooseStore(s){if(!createOrder&&items.length&&s.id!==storeId){$('storeSearch').value=storeName;closeStoreList();toast('Start a new PO before changing stores');return}storeId=s.id;storeName=s.name;if(!createOrder)try{localStorage.setItem("po-studio-last-store-id",storeId)}catch{}$('storeSearch').value=s.name;closeStoreList();if(inventoryRecords.length)buildInventory();dirtyState()}
+      function restoreLastStore(){let savedId='';try{savedId=localStorage.getItem("po-studio-last-store-id")||''}catch{}const saved=STORES.find(s=>s.id===savedId);if(!saved){if(savedId)try{localStorage.removeItem("po-studio-last-store-id")}catch{}return}storeId=saved.id;storeName=saved.name;$("storeSearch").value=storeName;}function chooseStore(s){if(!createOrder&&items.length&&s.id!==storeId){$('storeSearch').value=storeName;closeStoreList();toast('Start a new PO before changing stores');return}storeId=s.id;storeName=s.name;if(!createOrder)try{localStorage.setItem("po-studio-last-store-id",storeId)}catch{}$('storeSearch').value=s.name;closeStoreList();if(combinedProducts.length)buildInventory();dirtyState()}
       function findCol(regex){return inventoryHeaders.findIndex(h=>regex.test(String(h).trim()))}
       function normalizeBarcode(value){const code=String(value??'').trim().replace(/^0+/,'');return (code||'0').toLocaleLowerCase()}
       const ADMIN_INVENTORY_HEADERS=['Barcode','SKU','Product','Category','Recommended_Stock','Store_ID'];
@@ -328,17 +328,112 @@
       async function packAdminCatalog(value){if(!window.CompressionStream)return JSON.stringify({encoding:'json',data:value});const stream=new Blob([value]).stream().pipeThrough(new CompressionStream('gzip')),bytes=new Uint8Array(await new Response(stream).arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));return JSON.stringify({encoding:'gzip-base64',data:btoa(binary)})}
       async function unpackAdminCatalog(saved){if(saved&&saved.encoding==='gzip-base64'){if(!window.DecompressionStream)throw new Error('Catalog compression is unavailable');const binary=atob(saved.data),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0)),stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text())}if(saved&&saved.encoding==='json')return JSON.parse(saved.data);return saved}
       function uniqueStores(stores){const unique=new Map();for(const source of stores||[]){if(!source)continue;const name=String(source.name||'').trim(),id=String(source.id||'').trim();if(!name||!id)continue;unique.set(id.toLocaleLowerCase(),{name,id})}return Array.from(unique.values())}
-      async function loadAdminData(){restoreStoreCache();let restored=false,cleanedSavedCatalog=false;try{const saved=await unpackAdminCatalog(JSON.parse(localStorage.getItem('po-studio-admin-inventory')||'null'));if(saved&&Array.isArray(saved.headers)&&Array.isArray(saved.records)){const normalized=normalizeCatalog(saved.headers,saved.records);if(normalized){inventoryHeaders=ADMIN_INVENTORY_HEADERS.slice();inventoryRecords=normalized;restored=true;cleanedSavedCatalog=normalized.length<saved.records.length}}}catch{}if(!restored)loadEmbeddedInventory();buildInventory();if(cleanedSavedCatalog)await persistAdminInventory()}
-      const storeSheetUrl = 'https://docs.google.com/spreadsheets/d/1vtZ2Xmb4eKPFs_v-D-nVNAm2_d2TtqqaMFO93TtaKxM/gviz/tq?tqx=out:csv&gid=97757198';
+      async function loadAdminData(){restoreStoreCache();let restored=false,cleanedSavedCatalog=false;try{const saved=await unpackAdminCatalog(JSON.parse(localStorage.getItem('po-studio-admin-inventory')||'null'));if(saved&&Array.isArray(saved.headers)&&Array.isArray(saved.records)){const normalized=normalizeCatalog(saved.headers,saved.records);if(normalized){inventoryHeaders=ADMIN_INVENTORY_HEADERS.slice();inventoryRecords=normalized;manualProducts=uniqueCatalogRows(saved.manual||[]);restored=true;cleanedSavedCatalog=normalized.length<saved.records.length}}}catch{}if(!restored)loadEmbeddedInventory();combinedProducts=mergeProducts();buildInventory();if(cleanedSavedCatalog)await persistAdminInventory()}
+// Both GitHub Pages apps share this read-only feed cache. Never store local overrides here.
+const sharedSheet = (() => {
+  const base = 'https://docs.google.com/spreadsheets/d/1vtZ2Xmb4eKPFs_v-D-nVNAm2_d2TtqqaMFO93TtaKxM/gviz/tq?headers=1&tqx=out:json&';
+  const feeds = {
+    products: ['gid=194156590&range=A1:D', ['sku','product name','barcodes']],
+    stores: ['gid=97757198&range=A1:B', ['store name','store id']]
+  };
+  const db = new Promise((resolve,reject)=>{
+    const req=indexedDB.open('shared-store-directory-v1',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('feeds');
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=req.onblocked=()=>reject(req.error);
+  }).catch(()=>null);
+  async function cache(key,value){
+    const conn=await db;
+    if(!conn)return;
+    return new Promise((resolve,reject)=>{
+      const tx=conn.transaction('feeds',value?'readwrite':'readonly');
+      const store=tx.objectStore('feeds');
+      const req=value?store.put(value,key):store.get(key);
+      tx.oncomplete=()=>resolve(req.result);
+      tx.onabort=tx.onerror=()=>reject(tx.error);
+    }).catch(()=>null);
+  }
+  async function read(key,force=false){
+    const previous=await cache(key);
+    if(!force && previous && Date.now()-previous.at<870000)return previous;
+    try{
+      const [query,headers]=feeds[key];
+      const response=await fetch(base+query,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
+      if(!response.ok)throw Error('Sheet unavailable');
+      const text=await response.text();
+      const result=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+      const table=result.table;
+      if(!headers.every((h,i)=>table?.cols[i]?.label.trim().toLowerCase()===h))throw Error('Unexpected sheet headers');
+      const category=/^(parent[ _])?category$/i.test(table.cols[3]?.label?.trim());
+      const rows=table.rows.map(r=>headers.map((_,i)=>String(r.c[i]?.v??'').trim())
+        .concat(category?[String(r.c[3]?.v??'').trim()]:[])).filter(r=>r[0]&&r[1]);
+      if(!rows.length || (key==='products'&&!rows.some(r=>r[2]&&r[0]!=='VVVVVV'&&r[0]!=='DISLO')))throw Error('Empty sheet');
+      const fresh={at:Date.now(),version:result.sig,rows};
+      await cache(key,fresh);
+      return fresh;
+    }catch(e){
+      if(!previous)throw e;
+      return {...previous,offline:true};
+    }
+  }
+  return {cache,read:(key,force)=>navigator.locks?.request?
+    navigator.locks.request('shared-sheet-'+key,()=>read(key,force)):read(key,force)};
+})();
+
+      let combinedProducts=[];
+      let sheetProducts=[], manualProducts=[], sheetVersion, refreshingProducts=false;
+      function mergeProducts(){
+        const overrides=new Set(manualProducts.map(catalogSkuKey));
+        const manualCodes=new Set(manualProducts.flatMap(r=>r[0].split(/[,;|]/).map(normalizeBarcode)));
+        const local=manualProducts.slice();
+        for(const row of inventoryRecords){
+          if(overrides.has(catalogSkuKey(row)))continue;
+          const remaining=row[0].split(/[,;|]/).filter(c=>c.trim()&&!manualCodes.has(normalizeBarcode(c)));
+          if(remaining.length)local.push([remaining.join(','),...row.slice(1)]);
+        }
+        const keys=new Set(local.map(catalogSkuKey));
+        const codes=new Set(local.filter(r=>!r[5]).flatMap(r=>r[0].split(/[,;|]/).map(normalizeBarcode)));
+        const combined=local.slice();
+        for(const row of sheetProducts){
+          if(keys.has(catalogSkuKey(row)))continue;
+          const remaining=row[0].split(/[,;|]/).filter(c=>c.trim()&&!codes.has(normalizeBarcode(c)));
+          if(remaining.length)combined.push([remaining.join(','),...row.slice(1)]);
+        }
+        return combined;
+      }
+      function applySheetProducts(feed){
+        if(!feed || (sheetVersion && sheetVersion===feed.version))return;
+        sheetProducts=uniqueCatalogRows(feed.rows.filter(([sku,name,codes])=>codes && sku!=='VVVVVV' && sku!=='DISLO')
+          .map(([sku,name,codes,category])=>[codes,sku,name,category||'','0','']));
+        sheetVersion=feed.version;combinedProducts=mergeProducts();
+        buildInventory();
+        renderAdminInventory();
+      }
+      async function refreshProducts(force=false){
+        if(refreshingProducts)return;
+        refreshingProducts=true;
+        const button=$('refreshProducts');
+        button.disabled=true;
+        try{
+          const old=sheetVersion;
+          const feed=await sharedSheet.read('products',force);
+          applySheetProducts(feed);
+          if(feed.offline)throw Error('Offline');
+          if(force || (old && old!==sheetVersion))toast('Inventory updated');
+        }catch{
+          if(force || !combinedProducts.length)toast('Could not refresh inventory. Check your connection and retry.');
+        }finally{button.disabled=false;refreshingProducts=false}
+      }
+
       const storeCacheKey = 'po-studio-sheet-stores-97757198';
       const localStoreKey='po-studio-local-stores';
       function localStores(){
         return uniqueStores(JSON.parse(localStorage.getItem(localStoreKey)||'[]'));
       }
       function restoreStoreCache() {
-        try { STORES = uniqueStores([...localStores(), ...(JSON.parse(localStorage.getItem(storeCacheKey)) || [])]); } catch { STORES = []; }
+        try { STORES = uniqueStores([...(JSON.parse(localStorage.getItem(storeCacheKey)) || []),...localStores()]); } catch { STORES = []; }
       }
-      async function refreshStores() {
+      async function refreshStores(force=false) {
         const button = $('refreshStores');
         if (button.disabled) return;
         button.disabled = true;
@@ -348,16 +443,10 @@
         button.setAttribute('aria-busy','true');
         button.title='Refreshing stores…';
         try {
-          const response = await fetch(storeSheetUrl, {cache:'no-store', credentials:'omit', signal:AbortSignal.timeout(15000)});
-          if (!response.ok) throw new Error('Sheet unavailable');
-          const [headers = [], ...rows] = csvRows(await response.text());
-          const names = headers.map(value => value.trim().toLowerCase());
-          const nameIndex = names.indexOf('store name');
-          const idIndex = names.indexOf('store id');
-          if (nameIndex < 0 || idIndex < 0) throw new Error('Missing store columns');
-          const stores = uniqueStores(rows.map(row => ({name:row[nameIndex], id:row[idIndex]})));
-          if (rows.length && !stores.length) throw new Error('Invalid store rows');
-          STORES = uniqueStores([...localStores(), ...stores]);
+          const feed=await sharedSheet.read('stores',force);
+          const stores=uniqueStores(feed.rows.map(([name,id])=>({name,id})));
+          STORES=uniqueStores([...stores,...localStores()]);
+          if(feed.offline && force)throw Error('Offline');
           try { localStorage.setItem(storeCacheKey, JSON.stringify(stores)); } catch {}
           if (!storeId) restoreLastStore();
           const active = STORES.find(store => store.id === storeId);
@@ -387,7 +476,7 @@
           renderAdminStores();
         }
       }
-      function persistAdminInventory(){inventoryRecords=uniqueCatalogRows(inventoryRecords);const snapshot=JSON.stringify({headers:ADMIN_INVENTORY_HEADERS,records:inventoryRecords});adminInventoryWrite=adminInventoryWrite.then(async()=>{try{localStorage.setItem('po-studio-admin-inventory',await packAdminCatalog(snapshot));return true}catch{toast('Catalog is active but could not be saved in this browser');return false}});return adminInventoryWrite}
+      function persistAdminInventory(){inventoryRecords=uniqueCatalogRows(inventoryRecords);const snapshot=JSON.stringify({headers:ADMIN_INVENTORY_HEADERS,records:inventoryRecords,manual:manualProducts});adminInventoryWrite=adminInventoryWrite.then(async()=>{try{localStorage.setItem('po-studio-admin-inventory',await packAdminCatalog(snapshot));return true}catch{toast('Catalog is active but could not be saved in this browser');return false}});return adminInventoryWrite}
       let backgroundInventory;
       function buildInventory(){
         ({inventoryByBarcode,codesBySku}=indexStore(storeId));
@@ -401,7 +490,7 @@
         const inventoryByBarcode=Object.create(null),codesBySku=new Map();
         const b=findCol(/^(bar ?codes?|ean|upc|gtin)$/i),sku=findCol(/^(sku|sku_id|sku id)$/i),product=findCol(/^(product|product name|product_name|item|item name|description)$/i),recommended=findCol(/^(recommended_stock|recommended stock|recommended quantity|target stock)$/i),store=findCol(/^(store_id|store id)$/i);let category=findCol(/^parent[_ ]category$/i);if(category<0)category=findCol(/^(category|category name)$/i);
         if(b<0||sku<0||product<0)return {inventoryByBarcode,codesBySku};
-        for(const row of inventoryRecords){
+        for(const row of combinedProducts){
           const rowStore=store>=0?String(row[store]||'').trim():'';
           if(rowStore&&storeId&&rowStore!==storeId)continue;
           const codeSku=String(row[sku]||'').trim(),name=String(row[product]||'').trim();
@@ -409,6 +498,7 @@
           const codes=String(row[b]||'').split(/[,;|]/).map(x=>x.trim()).filter(Boolean);
           for(const code of codes){
             const key=normalizeBarcode(code),existing=inventoryByBarcode[key];
+            if(existing&&existing.storeId&&!rowStore)continue;
             if(existing&&existing.sku!==codeSku){existing.ambiguous=true;continue}
             if(!existing)inventoryByBarcode[key]={barcode:code,sku:codeSku,product:name,category:category>=0?String(row[category]||'').trim():'',recommended:recommended>=0?(String(row[recommended]||'').trim()||'0'):'0',storeId:rowStore}
           }
@@ -421,7 +511,7 @@
         }
         return {inventoryByBarcode,codesBySku};
       }
-      function loadInventoryFile(file){const reader=new FileReader();reader.onload=async()=>{const rows=csvRows(String(reader.result||''));if(rows.length<2){toast('The inventory CSV has no product rows');return}const headers=rows[0].map(h=>h.trim()),normalized=normalizeCatalog(headers,rows.slice(1));if(!normalized||!normalized.length){toast('Inventory needs valid Barcode, SKU, and Product rows');return}inventoryHeaders=ADMIN_INVENTORY_HEADERS.slice();inventoryRecords=normalized;buildInventory();await persistAdminInventory();if($('adminView').classList.contains('visible'))renderAdmin();toast(`Inventory loaded · ${inventoryRecords.length} unique inventory rows`)};reader.onerror=()=>toast('Could not read this inventory CSV');reader.readAsText(file)}
+      function loadInventoryFile(file){const reader=new FileReader();reader.onload=async()=>{const rows=csvRows(String(reader.result||''));if(rows.length<2){toast('The inventory CSV has no product rows');return}const headers=rows[0].map(h=>h.trim()),normalized=normalizeCatalog(headers,rows.slice(1));if(!normalized||!normalized.length){toast('Inventory needs valid Barcode, SKU, and Product rows');return}inventoryHeaders=ADMIN_INVENTORY_HEADERS.slice();inventoryRecords=normalized;combinedProducts=mergeProducts();buildInventory();const persisted=await persistAdminInventory();if($('adminView').classList.contains('visible'))renderAdmin();if(persisted)toast(`Inventory loaded · ${inventoryRecords.length} unique inventory rows`)};reader.onerror=()=>toast('Could not read this inventory CSV');reader.readAsText(file)}
       function readDate(d){if(!d)return '';const [y,m,day]=d.split('-');return `${day}/${m}/${y}`}
       
       
@@ -438,13 +528,18 @@
         const matches=STORES.filter(s=>(s.name+' '+s.id).toLowerCase().includes(term));
         const body=$('adminStoresBody');body.replaceChildren();$('adminStoreCount').textContent='('+new Intl.NumberFormat().format(matches.length)+')';$('adminStoresEmpty').hidden=matches.length>0;matches.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(s=>{const tr=document.createElement('tr');tr.innerHTML='<td>'+escapeText(s.name)+'</td><td>'+escapeText(s.id)+'</td>';for(const cell of tr.cells)cell.title=cell.textContent;body.appendChild(tr)})}
       function renderAdminInventory(){const body=$('adminInventoryBody'),query=$('adminInventorySearch').value.trim().toLocaleLowerCase();body.replaceChildren();const words=query.split(/\s+/);
-        const matches=query?inventoryRecords.filter(row=>{
+        const matches=query?combinedProducts.filter(row=>{
           const text=row.slice(0,4).join(' ').toLocaleLowerCase();
           return words.every(word=>text.includes(word));
-        }):inventoryRecords;
+        }):combinedProducts;
         const shown=matches.slice(0,100),skuCount=new Intl.NumberFormat().format(matches.length);$('adminInventoryCount').textContent=matches.length>100?'Showing 100 of '+skuCount+' SKUs':skuCount+' '+(matches.length===1?'SKU':'SKUs');$('adminInventoryEmpty').hidden=matches.length>0;for(const row of shown){const tr=document.createElement('tr');tr.innerHTML='<td>'+escapeText(row[1])+'</td><td>'+escapeText(row[2])+'</td><td>'+escapeText(row[0])+'</td><td>'+escapeText(row[3])+'</td>';for(const cell of tr.cells)cell.title=cell.textContent;body.appendChild(tr)}}
       function openProductDialog(index=null){const row=index===null?null:inventoryRecords[index];$('productDialogTitle').textContent=row?'Edit product':'Add product';$('adminProductIndex').value=index===null?'':String(index);$('adminBarcode').value=row?row[0]:'';$('adminSku').value=row?row[1]:'';$('adminProductName').value=row?row[2]:'';$('adminCategory').value=row?row[3]:'';$('productDialog').showModal();$('adminBarcode').focus()}
-      async function saveProduct(event){event.preventDefault();const index=$('adminProductIndex').value,barcode=$('adminBarcode').value.trim(),sku=$('adminSku').value.trim(),name=$('adminProductName').value.trim(),category=$('adminCategory').value.trim();if(!barcode||!sku||!name){toast('Barcode, SKU, and product name are required');return}const candidate=[barcode,sku,name,category,'0',''],duplicateIndex=index===''?inventoryRecords.findIndex(existing=>catalogSkuKey(existing)===catalogSkuKey(candidate)):-1,existingIndex=index===''?duplicateIndex:Number(index),existing=existingIndex>=0?inventoryRecords[existingIndex]:null,row=[barcode,sku,name,category,existing?existing[4]:'0',existing?existing[5]:''];let replacedDuplicate=false;if(index===''){if(duplicateIndex>=0){inventoryRecords[duplicateIndex]=row;replacedDuplicate=true}else inventoryRecords.push(row)}else inventoryRecords[Number(index)]=row;inventoryRecords=uniqueCatalogRows(inventoryRecords);inventoryHeaders=ADMIN_INVENTORY_HEADERS.slice();await persistAdminInventory();buildInventory();$('productDialog').close();renderAdmin();toast(replacedDuplicate?'Duplicate SKU replaced':'Product saved')}
+      async function saveProduct(event){event.preventDefault();const barcode=$('adminBarcode').value.trim(),sku=$('adminSku').value.trim(),name=$('adminProductName').value.trim(),category=$('adminCategory').value.trim();if(!barcode||!sku||!name){toast('Barcode, SKU, and product name are required');return}const candidate=[barcode,sku,name,category,'0',''];
+        const replacedDuplicate=combinedProducts.some(r=>catalogSkuKey(r)===catalogSkuKey(candidate));
+        manualProducts=manualProducts.filter(r=>catalogSkuKey(r)!==catalogSkuKey(candidate));
+        manualProducts.push(candidate);
+        combinedProducts=mergeProducts();
+        if(!await persistAdminInventory()){buildInventory();renderAdmin();return;}buildInventory();$('productDialog').close();renderAdmin();toast(replacedDuplicate?'Duplicate SKU replaced':'Product saved')}
       function searchItems(){
         const q=$('itemSearch').value.trim().toLowerCase();
         let found=0;
@@ -714,7 +809,7 @@
         importFile(file);
       }
       $('importProducts').onclick = () => openImport('Import products', loadInventoryFile);
-      $('refreshStores').onclick = refreshStores;
+      $('refreshStores').onclick = ()=>refreshStores(true);
       const dialog=$('localStoreDialog'), form=$('localStoreForm'), nameField=$('localStoreName'), idField=$('localStoreId');
       $('addLocalStore').onclick=()=>{form.reset();idField.setCustomValidity('');nameField.setCustomValidity('');dialog.showModal();nameField.focus();};
       $('cancelLocalStore').onclick=()=>dialog.close();
@@ -836,7 +931,11 @@
           try{sessionStorage.setItem(snapshotKey,JSON.stringify({...currentOrder(),createOrder}));}catch{}
         }
       });
-      void refreshStores();render();$('draftCount').textContent=drafts().length;
+      $('refreshProducts').onclick=()=>refreshProducts(true);
+      void refreshStores();
+      sharedSheet.cache('products').then(applySheetProducts).catch(()=>{}).finally(()=>refreshProducts());
+      setInterval(()=>{if(!document.hidden){void refreshProducts();void refreshStores();}},900000);
+      render();$('draftCount').textContent=drafts().length;
     })();
   </script>
 </body>
