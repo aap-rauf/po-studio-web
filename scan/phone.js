@@ -452,12 +452,6 @@ function duplicateCode(barcode,totals){
 function barcodeKey(code){return code.trim().toLowerCase().replace(/^0+(?=.)/,'');}
 async function loadNames(){
   try {
-    let saved=JSON.parse(localStorage.getItem('po-studio-admin-inventory'));
-    if(saved?.encoding==='json') saved=JSON.parse(saved.data);
-    if(saved?.encoding==='gzip-base64'){
-      const bytes=Uint8Array.from(atob(saved.data),c=>c.charCodeAt(0));
-      saved=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
-    }
     const local=new Map();
     function collect(rows){
       const layer=new Map();
@@ -470,11 +464,7 @@ async function loadNames(){
       }
       for(const [key,name] of layer)if(!local.has(key))local.set(key,name);
     }
-    collect(saved?.manual||[]);
-    collect(saved?.records||[]);
-    for(const [key,name] of local)if(!names.has(key))names.set(key,name);
-    const cached=await sharedSheet.cache('products');
-    const feed=cached || await sharedSheet.read('products').catch(()=>null);
+    const feed= await sharedSheet.read('products').catch(()=>null);
     if(feed){
       collect(feed.rows.filter(([sku])=>sku!=='VVVVVV'&&sku!=='DISLO').map(([sku,name,codes])=>[codes,sku,name]));
     }else{
@@ -483,7 +473,6 @@ async function loadNames(){
       collect((await response.json()).map(([codes,name])=>[codes,null,name]));
     }
     for(const [key,name] of local)if(!names.has(key))names.set(key,name);
-    if(cached && Date.now()-cached.at>=900000)void sharedSheet.read('products').catch(()=>{});
   } catch {}
   if(!ready && !editing && !el('formPage').hidden && el('barcode').value.trim() && !el('barcodeNotice').dataset.tone)previewProduct();
   renderItems();
@@ -518,7 +507,7 @@ el('resolveBarcode').onclick=()=>{
     return;
   }
   const key=barcodeKey(barcode);
-  help.textContent='Add or update this barcode in desktop Inventory, then tap Resolve again. Your scanned quantity is kept.';
+  help.textContent='Update the inventory sheet and refresh desktop Inventory, then tap Resolve again. Your scanned quantity is kept.';
   if(!state.pending.some(op=>barcodeKey(op.barcode)===key)){
     if(!queueChange(barcode,balances().get(barcode)||0,'set'))return;
   }

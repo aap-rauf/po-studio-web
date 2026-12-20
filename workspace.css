@@ -177,17 +177,19 @@ tbody tr:hover{background:#f5f9f6}
 }
 @media(max-height:560px){.topbar{position:relative}.builder{top:0}}
 /* Keep the original icon and label in layout while the checkmark is visible. */
-#exportBtn,#saveBtn,#refreshStores{position:relative}
-#refreshStores:has(#refreshDone:not([hidden])) > :is(svg,.refresh-label),
-#refreshStores:has(#refreshRetry:not([hidden])) .refresh-label{visibility:hidden}
-#refreshRetry{position:absolute;inset-inline:40px 13px;color:#993522}
-#refreshStores:has(#refreshRetry:not([hidden])) svg{color:#993522}
+#exportBtn,#saveBtn,:is(#refreshStores,#refreshProducts){position:relative}
+:is(#refreshStores,#refreshProducts):has(:is(#refreshDone,#productsDone):not([hidden])) > :is(svg,.refresh-label),
+:is(#refreshStores,#refreshProducts):has(:is(#refreshRetry,#productsRetry):not([hidden])) .refresh-label{visibility:hidden}
+:is(#refreshRetry,#productsRetry){position:absolute;inset-inline:40px 13px;color:#993522}
+:is(#refreshStores,#refreshProducts):has(:is(#refreshRetry,#productsRetry):not([hidden])) svg{color:#993522}
 @media(prefers-reduced-motion:no-preference){
-  #refreshStores[aria-busy] > svg{animation:refreshSpin .8s linear infinite}
+  :is(#refreshStores,#refreshProducts)[aria-busy] > svg{animation:refreshSpin .8s linear infinite}
   @keyframes refreshSpin{to{transform:rotate(360deg)}}
 }
 #saveBtn:has(#saveDone:not([hidden])) > :is(svg,#draftActionLabel){visibility:hidden}
 #exportBtn:has(#downloadDone:not([hidden])) > :is(svg,#downloadLabel){visibility:hidden}
-:is(#downloadDone,#saveDone,#refreshDone){position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
-:is(#downloadDone,#saveDone,#refreshDone) svg{display:block;stroke-width:2.5}
-:is(#downloadDone,#saveDone,#refreshDone) path{stroke-dasharray:1}
+:is(#downloadDone,#saveDone,:is(#refreshDone,#productsDone)){position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+:is(#downloadDone,#saveDone,:is(#refreshDone,#productsDone)) svg{display:block;stroke-width:2.5}
+:is(#downloadDone,#saveDone,:is(#refreshDone,#productsDone)) path{stroke-dasharray:1}
+
+#adminInventoryContent .admin-table{min-width:640px}

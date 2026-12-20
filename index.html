@@ -79,7 +79,7 @@
     .app.sidebar-open .sidebar-backdrop{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s ease,visibility 0s}
     @media(max-width:760px){.sidebar{padding:64px 15px 16px}.brand{justify-content:flex-start;padding:0 8px 26px}.brand-name,.brand-sub,.nav-label{display:block}.workspace{display:flex}.nav-text{display:inline;font-size:12px}.nav{display:grid;margin-left:0}.nav button{justify-content:flex-start;padding:10px}.nav-count{display:block}.nav-ico{font-size:16px}}
     @media(max-width:560px){.sidebar{height:100vh;min-height:0;position:fixed;display:flex;flex-direction:column;align-items:stretch;gap:0;border-right:0;border-bottom:0;padding:64px 15px 16px}.brand{padding:0 8px 26px}.nav{display:grid;margin-left:0}.nav button{padding:10px}.nav-text{display:inline;font-size:12px}.nav-ico{font-size:16px}.topbar{padding-left:58px}}
-    .sidebar-signature{margin-top:auto;padding:14px 8px 2px;color:#a8bdb2;font-family:'WindSong',cursive;font-style:italic;font-size:24px;line-height:1;letter-spacing:.2px;white-space:nowrap;text-align:center;align-self:stretch}.admin-view>.admin-intro{display:none}.admin-view>.admin-card{display:none}.admin-view.products-mode>.products-card,.admin-view.stores-mode>.stores-card{display:block}.admin-view.products-mode .products-card .admin-collapse,.admin-view.stores-mode .stores-card .admin-collapse{display:none}@media(prefers-reduced-motion:reduce){.sidebar,.sidebar-backdrop,.menu-toggle span{transition:none!important}}#pairPhoneBtn{display:none}#csvDropZone{display:grid;justify-items:center;gap:12px;padding:30px 12px;border:2px dashed #a4b9ab;border-radius:8px}#csvDropZone.dragging{border-color:var(--green);background:#eef6f0}#csvImportError:empty{display:none}
+    .sidebar-signature{margin-top:auto;padding:14px 8px 2px;color:#a8bdb2;font-family:'WindSong',cursive;font-style:italic;font-size:24px;line-height:1;letter-spacing:.2px;white-space:nowrap;text-align:center;align-self:stretch}.admin-view>.admin-intro{display:none}.admin-view>.admin-card{display:none}.admin-view.products-mode>.products-card,.admin-view.stores-mode>.stores-card{display:block}.admin-view.products-mode .products-card .admin-collapse,.admin-view.stores-mode .stores-card .admin-collapse{display:none}@media(prefers-reduced-motion:reduce){.sidebar,.sidebar-backdrop,.menu-toggle span{transition:none!important}}#pairPhoneBtn{display:none}
 #sheetOpen[hidden]{display:none}
 
     :root{--muted:#536159;--line:#dce2de;--canvas:#f4f5f4;--shadow:0 1px 3px #17251c0a}
@@ -104,7 +104,7 @@
     .empty-items{padding:36px 16px;color:var(--muted);font-size:13px}.empty-items b{font-size:15px;font-weight:600;margin-bottom:4px}
     .items-footer[hidden]{display:none}
     @media(max-width:560px){.scan-line{grid-template-columns:1fr 1fr}.barcode-entry{grid-column:1/-1}.scan-card{padding:16px}}
-.scan-totals{display:flex;gap:16px;align-items:baseline;font-size:13px;color:#52625a}.scan-totals span{white-space:nowrap}.scan-totals strong{margin-inline-start:4px;color:#173b31;font-variant-numeric:tabular-nums}#importProducts{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.scan-totals{display:flex;gap:16px;align-items:baseline;font-size:13px;color:#52625a}.scan-totals span{white-space:nowrap}.scan-totals strong{margin-inline-start:4px;color:#173b31;font-variant-numeric:tabular-nums}
 
 #sheetInbox .admin-form { display:grid; gap:16px; padding:24px; }
 #sheetInbox h2 { margin:0; font-size:20px; line-height:1.3; }
@@ -116,7 +116,7 @@
 #sheetInbox .pair-note { color:#52685d; font-size:14px; }
 #sheetInbox .admin-actions { margin:0; }
   </style>
-  <link rel="stylesheet" href="workspace.css?v=8">
+  <link rel="stylesheet" href="workspace.css?v=9">
   <style>
     #workspaceSidebar .brand{gap:12px;padding:4px 8px 18px;margin-bottom:14px;border-bottom:1px solid #ffffff29}
     #workspaceSidebar .brand-mark,#workspaceSidebar .brand-mark svg{width:40px;height:40px}
@@ -151,7 +151,7 @@
           </div><div class="table-wrap"><table class="items-table"><colgroup><col style="width:15%"><col style="width:12%"><col style="width:38%"><col style="width:16%"><col hidden><col style="width:15%"><col hidden><col hidden><col style="width:4%"></colgroup><thead><tr><th>Barcode</th><th>SKU</th><th>Product</th><th>Category</th><th hidden>Recommended</th><th>Quantity</th><th hidden>Reason</th><th hidden>Expected delivery</th><th></th></tr></thead><tbody id="itemsBody"></tbody></table><div id="itemMiss" class="empty-items" hidden>No matching items</div><div class="empty-items" id="emptyItems"><b>Your order is empty</b>Enter a barcode above, or use Phone scans to scan with your camera.</div></div><div class="items-footer"><button id="clearItems"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>Clear all items</button></div></section>
         <section class="saved-view" id="savedView"><div class="saved-head"><input type="search" id="draftQuery" aria-label="Search drafts" placeholder="Search drafts">
           <select id="draftSort" aria-label="Sort drafts"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="store">Store name</option><option value="units">Most units</option></select><button type="button" class="btn" id="newOrderBtn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Start new PO</button></div><div class="draft-list" id="draftList"></div></section>
-        <section class="admin-view" id="adminView"><div class="admin-intro"><h2>Admin</h2><p>Use the sidebar to manage products or view stores. Changes stay in this browser.</p></div><section class="card admin-card is-collapsed stores-card"><div class="admin-card-head"><h3>Stores <span class="admin-result-count" id="adminStoreCount">0</span></h3><div class="admin-actions"><button class="btn" id="refreshStores" type="button" aria-live="polite"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5M21 14a9 9 0 0 1-15 5l-3-3m0 5v-5h5"/></svg><span class="refresh-label">Refresh</span><span id="refreshDone" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 12l5 5L20 6"/></svg>Done</span><span id="refreshRetry" hidden>Retry</span></button><button class="btn primary" id="addLocalStore" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Add store</button><button class="btn admin-collapse" id="toggleStoresBtn" type="button" aria-expanded="false" aria-controls="adminStoresContent" aria-label="Expand stores" title="Expand stores"><span aria-hidden="true">⌄</span></button></div></div><div class="admin-collapsible" id="adminStoresContent" hidden><input type="search" class="admin-search" id="storeQuery" placeholder="Search store name or ID" aria-label="Search stores"><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Store name</th><th>Store ID</th></tr></thead><tbody id="adminStoresBody"></tbody></table></div><div class="admin-empty" id="adminStoresEmpty" hidden>No matching stores.</div></div></section><section class="card admin-card is-collapsed products-card"><div class="admin-card-head"><h3>Inventory</h3><div class="admin-card-controls"><span class="admin-result-count" id="adminInventoryCount"></span><button class="btn admin-collapse" id="toggleInventoryBtn" type="button" aria-expanded="false" aria-controls="adminInventoryContent" aria-label="Expand inventory" title="Expand inventory"><span aria-hidden="true">⌄</span></button></div></div><div class="admin-collapsible" id="adminInventoryContent" hidden><div class="admin-toolbar"><input class="admin-search" id="adminInventorySearch" aria-label="Search inventory" type="search" placeholder="Search barcode, SKU, product or category"><button type="button" class="btn" id="refreshProducts">Refresh</button><button id="importProducts" class="btn" type="button" aria-haspopup="dialog"><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Import products</button><button class="btn primary" id="addProductBtn" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Add product</button></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>SKU</th><th>Product</th><th>Barcode(s)</th><th>Category</th></tr></thead><tbody id="adminInventoryBody"></tbody></table></div><div class="admin-empty" id="adminInventoryEmpty" hidden>No matching SKUs.</div></div></section></section>
+        <section class="admin-view" id="adminView"><div class="admin-intro"><h2>Admin</h2><p>Use the sidebar to manage products or view stores. Changes stay in this browser.</p></div><section class="card admin-card is-collapsed stores-card"><div class="admin-card-head"><h3>Stores <span class="admin-result-count" id="adminStoreCount">0</span></h3><div class="admin-actions"><button class="btn" id="refreshStores" type="button" aria-live="polite"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5M21 14a9 9 0 0 1-15 5l-3-3m0 5v-5h5"/></svg><span class="refresh-label">Refresh</span><span id="refreshDone" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 12l5 5L20 6"/></svg>Done</span><span id="refreshRetry" hidden>Retry</span></button><button class="btn primary" id="addLocalStore" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Add store</button><button class="btn admin-collapse" id="toggleStoresBtn" type="button" aria-expanded="false" aria-controls="adminStoresContent" aria-label="Expand stores" title="Expand stores"><span aria-hidden="true">⌄</span></button></div></div><div class="admin-collapsible" id="adminStoresContent" hidden><input type="search" class="admin-search" id="storeQuery" placeholder="Search store name or ID" aria-label="Search stores"><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Store name</th><th>Store ID</th></tr></thead><tbody id="adminStoresBody"></tbody></table></div><div class="admin-empty" id="adminStoresEmpty" hidden>No matching stores.</div></div></section><section class="card admin-card is-collapsed products-card"><div class="admin-card-head"><h3>Inventory</h3><div class="admin-card-controls"><span class="admin-result-count" id="adminInventoryCount"></span><button class="btn admin-collapse" id="toggleInventoryBtn" type="button" aria-expanded="false" aria-controls="adminInventoryContent" aria-label="Expand inventory" title="Expand inventory"><span aria-hidden="true">⌄</span></button></div></div><div class="admin-collapsible" id="adminInventoryContent" hidden><div class="admin-toolbar"><input class="admin-search" id="adminInventorySearch" aria-label="Search inventory" type="search" placeholder="Search barcode, SKU, product or category"><button class="btn" id="refreshProducts" type="button" aria-live="polite"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5M21 14a9 9 0 0 1-15 5l-3-3m0 5v-5h5"/></svg><span class="refresh-label">Refresh</span><span id="productsDone" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 12l5 5L20 6"/></svg>Done</span><span id="productsRetry" hidden>Retry</span></button></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>SKU</th><th>Product</th><th>Barcode(s)</th><th>Category</th></tr></thead><tbody id="adminInventoryBody"></tbody></table></div><div class="admin-empty" id="adminInventoryEmpty" hidden>No matching SKUs.</div></div></section></section>
       </div>
     </main>
   </div>
@@ -163,7 +163,6 @@
       <label>Store ID<input id="localStoreId" required maxlength="100" pattern="[a-zA-Z0-9_\-]+" title="Use letters, numbers, underscores or hyphens."></label>
       <div class="admin-actions"><button class="btn" type="button" id="cancelLocalStore">Cancel</button><button class="btn primary">Save store</button></div>
     </form></dialog>
-  <dialog class="admin-dialog" id="productDialog"><form class="admin-form" id="productForm"><h2 id="productDialogTitle">Add product</h2><p>Products need a barcode, SKU, and product name. Category is optional.</p><div class="admin-form-grid"><div class="admin-field"><label for="adminBarcode">Barcode(s)</label><input id="adminBarcode" placeholder="Separate barcodes with commas" required></div><div class="admin-field"><label for="adminSku">SKU</label><input id="adminSku" required></div></div><div class="admin-field"><label for="adminProductName">Product name</label><input id="adminProductName" required></div><div class="admin-field"><label for="adminCategory">Category</label><input id="adminCategory"></div><input id="adminProductIndex" type="hidden"><div class="admin-actions"><button class="btn" type="button" data-close="productDialog">Cancel</button><button class="btn primary" type="submit">Save product</button></div></form></dialog>
   <dialog class="admin-dialog phone-pair-dialog" id="phonePairDialog" aria-labelledby="phonePairTitle"><div class="phone-pair-content"><h2 id="phonePairTitle">Pair a phone</h2><p>Scans will be added to the open PO for <strong id="phonePairStore"></strong>.</p><div class="phone-pair-qr" id="phonePairQr" aria-label="Temporary phone pairing QR code"></div><p id="phonePairStatus" aria-live="polite">Preparing a secure pairing link…</p><a class="phone-pair-link" id="phonePairLink" href="#" target="_blank" rel="noreferrer" hidden></a><div class="admin-actions"><button class="btn" id="stopPhonePairingBtn" type="button">Stop pairing</button></div></div></dialog>
 <dialog class="save-dialog" id="deletePrompt" aria-labelledby="deleteQuestion" aria-describedby="deleteDetail">
   <form class="save-form" method="dialog">
@@ -187,18 +186,6 @@
   </form>
 </dialog>
 <dialog class="save-dialog" id="saveDialog" aria-labelledby="saveDialogTitle"><form class="save-form" id="saveForm"><div><h2 id="saveDialogTitle">Save purchase order</h2><p>Add the company name and any notes for this order.</p></div><label for="saveCompanyName">Company name</label><input id="saveCompanyName" name="companyName" type="text" maxlength="120" autocomplete="off" required><label for="saveNotes">Notes <span>(optional)</span></label><textarea id="saveNotes" autocomplete="off" name="notes" maxlength="1000"></textarea><div class="save-actions"><button class="btn" id="cancelSave" type="button">Cancel</button><button class="btn primary" type="submit">Save</button></div></form></dialog>
-  <dialog id="csvImportDialog" class="admin-dialog" aria-labelledby="csvImportTitle">
-  <div class="admin-form">
-    <h2 id="csvImportTitle"></h2>
-    <div id="csvDropZone"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h6"/></svg>
-      <strong>Drop a CSV file here</strong><p>Include barcode, SKU and product name columns.</p>
-      <button class="btn" id="browseCsv" type="button">Browse files</button>
-      <input id="csvPicker" type="file" accept=".csv,text/csv" hidden>
-    </div>
-    <p id="csvImportError" role="alert"></p>
-    <div class="admin-actions"><button class="btn" type="button" data-close="csvImportDialog">Cancel</button></div>
-  </div>
-</dialog>
 <dialog class="admin-dialog" id="sheetInbox" aria-labelledby="sheetTitle">
   <div class="admin-form"><h2 id="sheetTitle">Phone scans</h2>
     <section id="sheetConnected">
@@ -215,10 +202,8 @@
 <script>
     (async()=>{
       let STORES=[];
-      const INVENTORY=[];
       const HEADERS=['SKU','Store_ID','Store_name','Category','Product','Recommended_stock','Modified_stock','Update_reason','Expected_delivery_date_DD/MM/YYYY'];
-      const $=id=>document.getElementById(id);let orderId='PO-001',toastTimer,inventoryHeaders=[],inventoryRecords=[],inventoryByBarcode={},codesBySku=new Map(),storeId='',storeName='',currentCompanyName='',currentNotes='',items=[],storeResults=[],activeStoreIndex=-1,adminInventoryWrite=Promise.resolve(),phonePair=null,phoneEvents=null,phoneQrObjectUrl=null;
-      function csvRows(text){text=text.replace(/^\uFEFF/,'');const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=false;else cell+=c}else if(c==='"')quoted=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);row=[];cell=''}else cell+=c}row.push(cell);if(row.some(v=>v.trim()!==''))rows.push(row);return rows}
+      const $=id=>document.getElementById(id);let orderId='PO-001',toastTimer,inventoryHeaders=[],inventoryByBarcode={},codesBySku=new Map(),storeId='',storeName='',currentCompanyName='',currentNotes='',items=[],storeResults=[],activeStoreIndex=-1,phonePair=null,phoneEvents=null,phoneQrObjectUrl=null;
       function csvCell(v){const s=String(v??'');return /[",\r\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s}
       function toast(msg,duration=2500){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),duration)}
       async function notifyDesktopUpdate(){
@@ -323,12 +308,8 @@
           row[0]=[...new Set(codes)].join(',');
         }
         unique.set(key,row)}return Array.from(unique.values())}
-      function normalizeCatalog(headers,rows){const col=regex=>headers.findIndex(h=>regex.test(String(h).trim())),b=col(/^(bar ?codes?|ean|upc|gtin)$/i),sku=col(/^(sku|sku_id|sku id)$/i),product=col(/^(product|product name|product_name|item|item name|description)$/i),recommended=col(/^(recommended_stock|recommended stock|recommended quantity|target stock)$/i),store=col(/^(store_id|store id)$/i);let category=col(/^parent[_ ]category$/i);if(category<0)category=col(/^(category|category name)$/i);if(b<0||sku<0||product<0)return null;return uniqueCatalogRows(rows.map(row=>[String(row[b]||'').trim(),String(row[sku]||'').trim(),String(row[product]||'').trim(),category>=0?String(row[category]||'').trim():'',recommended>=0?(String(row[recommended]||'').trim()||'0'):'0',store>=0?String(row[store]||'').trim():'']).filter(row=>row[0]&&row[1]&&row[2]))}
-      function loadEmbeddedInventory(){inventoryHeaders=ADMIN_INVENTORY_HEADERS.slice();inventoryRecords=uniqueCatalogRows(INVENTORY.map(row=>[String(row[0]||''),String(row[1]||''),String(row[2]||''),String(row[3]||''),'0','']))}
-      async function packAdminCatalog(value){if(!window.CompressionStream)return JSON.stringify({encoding:'json',data:value});const stream=new Blob([value]).stream().pipeThrough(new CompressionStream('gzip')),bytes=new Uint8Array(await new Response(stream).arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));return JSON.stringify({encoding:'gzip-base64',data:btoa(binary)})}
-      async function unpackAdminCatalog(saved){if(saved&&saved.encoding==='gzip-base64'){if(!window.DecompressionStream)throw new Error('Catalog compression is unavailable');const binary=atob(saved.data),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0)),stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text())}if(saved&&saved.encoding==='json')return JSON.parse(saved.data);return saved}
       function uniqueStores(stores){const unique=new Map();for(const source of stores||[]){if(!source)continue;const name=String(source.name||'').trim(),id=String(source.id||'').trim();if(!name||!id)continue;unique.set(id.toLocaleLowerCase(),{name,id})}return Array.from(unique.values())}
-      async function loadAdminData(){restoreStoreCache();let restored=false,cleanedSavedCatalog=false;try{const saved=await unpackAdminCatalog(JSON.parse(localStorage.getItem('po-studio-admin-inventory')||'null'));if(saved&&Array.isArray(saved.headers)&&Array.isArray(saved.records)){const normalized=normalizeCatalog(saved.headers,saved.records);if(normalized){inventoryHeaders=ADMIN_INVENTORY_HEADERS.slice();inventoryRecords=normalized;manualProducts=uniqueCatalogRows(saved.manual||[]);restored=true;cleanedSavedCatalog=normalized.length<saved.records.length}}}catch{}if(!restored)loadEmbeddedInventory();combinedProducts=mergeProducts();buildInventory();if(cleanedSavedCatalog)await persistAdminInventory()}
+      function loadAdminData(){restoreStoreCache();inventoryHeaders=ADMIN_INVENTORY_HEADERS.slice();buildInventory()}
 // Both GitHub Pages apps share this read-only feed cache. Never store local overrides here.
 const sharedSheet = (() => {
   const base = 'https://docs.google.com/spreadsheets/d/1vtZ2Xmb4eKPFs_v-D-nVNAm2_d2TtqqaMFO93TtaKxM/gviz/tq?headers=1&tqx=out:json&';
@@ -381,48 +362,40 @@ const sharedSheet = (() => {
 })();
 
       let combinedProducts=[];
-      let sheetProducts=[], manualProducts=[], sheetVersion, refreshingProducts=false;
-      function mergeProducts(){
-        const overrides=new Set(manualProducts.map(catalogSkuKey));
-        const manualCodes=new Set(manualProducts.flatMap(r=>r[0].split(/[,;|]/).map(normalizeBarcode)));
-        const local=manualProducts.slice();
-        for(const row of inventoryRecords){
-          if(overrides.has(catalogSkuKey(row)))continue;
-          const remaining=row[0].split(/[,;|]/).filter(c=>c.trim()&&!manualCodes.has(normalizeBarcode(c)));
-          if(remaining.length)local.push([remaining.join(','),...row.slice(1)]);
-        }
-        const keys=new Set(local.map(catalogSkuKey));
-        const codes=new Set(local.filter(r=>!r[5]).flatMap(r=>r[0].split(/[,;|]/).map(normalizeBarcode)));
-        const combined=local.slice();
-        for(const row of sheetProducts){
-          if(keys.has(catalogSkuKey(row)))continue;
-          const remaining=row[0].split(/[,;|]/).filter(c=>c.trim()&&!codes.has(normalizeBarcode(c)));
-          if(remaining.length)combined.push([remaining.join(','),...row.slice(1)]);
-        }
-        return combined;
-      }
+      let sheetVersion;
       function applySheetProducts(feed){
         if(!feed || (sheetVersion && sheetVersion===feed.version))return;
-        sheetProducts=uniqueCatalogRows(feed.rows.filter(([sku,name,codes])=>codes && sku!=='VVVVVV' && sku!=='DISLO')
+        combinedProducts=uniqueCatalogRows(feed.rows.filter(([sku,name,codes])=>codes && sku!=='VVVVVV' && sku!=='DISLO')
           .map(([sku,name,codes,category])=>[codes,sku,name,category||'','0','']));
-        sheetVersion=feed.version;combinedProducts=mergeProducts();
+        sheetVersion=feed.version;
         buildInventory();
         renderAdminInventory();
       }
       async function refreshProducts(force=false){
-        if(refreshingProducts)return;
-        refreshingProducts=true;
+        if($('refreshProducts').disabled)return;
         const button=$('refreshProducts');
+        clearTimeout(refreshProducts.timer);
+        $('productsDone').hidden=$('productsRetry').hidden=true;
+        button.setAttribute('aria-busy','true');
+        button.title='Refreshing inventory…';
         button.disabled=true;
         try{
           const old=sheetVersion;
           const feed=await sharedSheet.read('products',force);
           applySheetProducts(feed);
           if(feed.offline)throw Error('Offline');
-          if(force || (old && old!==sheetVersion))toast('Inventory updated');
+          if(old && old!==sheetVersion)toast('Inventory updated');
+          button.title='Inventory refreshed';
+          showCheck($('productsDone'));
+          refreshProducts.timer=setTimeout(()=>{
+            $('productsDone').hidden=true;
+            button.title='Refresh inventory';
+          },1800);
         }catch{
+          $('productsRetry').hidden=false;
+          button.title='Retry inventory refresh';
           if(force || !combinedProducts.length)toast('Could not refresh inventory. Check your connection and retry.');
-        }finally{button.disabled=false;refreshingProducts=false}
+        }finally{button.disabled=false;button.removeAttribute("aria-busy")}
       }
 
       const storeCacheKey = 'po-studio-sheet-stores-97757198';
@@ -476,7 +449,6 @@ const sharedSheet = (() => {
           renderAdminStores();
         }
       }
-      function persistAdminInventory(){inventoryRecords=uniqueCatalogRows(inventoryRecords);const snapshot=JSON.stringify({headers:ADMIN_INVENTORY_HEADERS,records:inventoryRecords,manual:manualProducts});adminInventoryWrite=adminInventoryWrite.then(async()=>{try{localStorage.setItem('po-studio-admin-inventory',await packAdminCatalog(snapshot));return true}catch{toast('Catalog is active but could not be saved in this browser');return false}});return adminInventoryWrite}
       let backgroundInventory;
       function buildInventory(){
         ({inventoryByBarcode,codesBySku}=indexStore(storeId));
@@ -511,7 +483,6 @@ const sharedSheet = (() => {
         }
         return {inventoryByBarcode,codesBySku};
       }
-      function loadInventoryFile(file){const reader=new FileReader();reader.onload=async()=>{const rows=csvRows(String(reader.result||''));if(rows.length<2){toast('The inventory CSV has no product rows');return}const headers=rows[0].map(h=>h.trim()),normalized=normalizeCatalog(headers,rows.slice(1));if(!normalized||!normalized.length){toast('Inventory needs valid Barcode, SKU, and Product rows');return}inventoryHeaders=ADMIN_INVENTORY_HEADERS.slice();inventoryRecords=normalized;combinedProducts=mergeProducts();buildInventory();const persisted=await persistAdminInventory();if($('adminView').classList.contains('visible'))renderAdmin();if(persisted)toast(`Inventory loaded · ${inventoryRecords.length} unique inventory rows`)};reader.onerror=()=>toast('Could not read this inventory CSV');reader.readAsText(file)}
       function readDate(d){if(!d)return '';const [y,m,day]=d.split('-');return `${day}/${m}/${y}`}
       
       
@@ -533,13 +504,6 @@ const sharedSheet = (() => {
           return words.every(word=>text.includes(word));
         }):combinedProducts;
         const shown=matches.slice(0,100),skuCount=new Intl.NumberFormat().format(matches.length);$('adminInventoryCount').textContent=matches.length>100?'Showing 100 of '+skuCount+' SKUs':skuCount+' '+(matches.length===1?'SKU':'SKUs');$('adminInventoryEmpty').hidden=matches.length>0;for(const row of shown){const tr=document.createElement('tr');tr.innerHTML='<td>'+escapeText(row[1])+'</td><td>'+escapeText(row[2])+'</td><td>'+escapeText(row[0])+'</td><td>'+escapeText(row[3])+'</td>';for(const cell of tr.cells)cell.title=cell.textContent;body.appendChild(tr)}}
-      function openProductDialog(index=null){const row=index===null?null:inventoryRecords[index];$('productDialogTitle').textContent=row?'Edit product':'Add product';$('adminProductIndex').value=index===null?'':String(index);$('adminBarcode').value=row?row[0]:'';$('adminSku').value=row?row[1]:'';$('adminProductName').value=row?row[2]:'';$('adminCategory').value=row?row[3]:'';$('productDialog').showModal();$('adminBarcode').focus()}
-      async function saveProduct(event){event.preventDefault();const barcode=$('adminBarcode').value.trim(),sku=$('adminSku').value.trim(),name=$('adminProductName').value.trim(),category=$('adminCategory').value.trim();if(!barcode||!sku||!name){toast('Barcode, SKU, and product name are required');return}const candidate=[barcode,sku,name,category,'0',''];
-        const replacedDuplicate=combinedProducts.some(r=>catalogSkuKey(r)===catalogSkuKey(candidate));
-        manualProducts=manualProducts.filter(r=>catalogSkuKey(r)!==catalogSkuKey(candidate));
-        manualProducts.push(candidate);
-        combinedProducts=mergeProducts();
-        if(!await persistAdminInventory()){buildInventory();renderAdmin();return;}buildInventory();$('productDialog').close();renderAdmin();toast(replacedDuplicate?'Duplicate SKU replaced':'Product saved')}
       function searchItems(){
         const q=$('itemSearch').value.trim().toLowerCase();
         let found=0;
@@ -786,29 +750,7 @@ const sharedSheet = (() => {
         if(items!==original){toast('The order changed. Review the items again.');return;}
         items=[];render();dirtyState();
       });
-      $('sidebarToggle').addEventListener('click',()=>setSidebarOpen(!$('app').classList.contains('sidebar-open')));$('sidebarBackdrop').addEventListener('click',()=>setSidebarOpen(false));$('workspaceNav').addEventListener('click',e=>{const button=e.target.closest('button');if(button&&button.id!=='adminAddProduct')setSidebarOpen(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('app').classList.contains('sidebar-open'))setSidebarOpen(false)});$('adminAddProduct').addEventListener('click',()=>showAdminPage('products'));$('manageStores').addEventListener('click',()=>showAdminPage('stores'));$('toggleStoresBtn').addEventListener('click',()=>toggleAdminPanel('adminStoresContent','toggleStoresBtn'));$('toggleInventoryBtn').addEventListener('click',()=>toggleAdminPanel('adminInventoryContent','toggleInventoryBtn'));$('addProductBtn').addEventListener('click',()=>openProductDialog());$('productForm').addEventListener('submit',saveProduct);$('adminInventorySearch').addEventListener('input',renderAdminInventory);const importDialog = $('csvImportDialog');
-      const dropZone = $('csvDropZone');
-      const picker = $('csvPicker');
-      let importFile;
-      function openImport(title, loader) {
-        importFile = loader;
-        $('csvImportTitle').textContent = title;
-        $('csvImportError').textContent = '';
-        dropZone.classList.remove('dragging');
-        picker.value = '';
-        importDialog.showModal();
-      }
-      function acceptCsv(files) {
-        if (!files.length) return;
-        if (files.length !== 1 || !files[0].name.toLowerCase().endsWith('.csv')) {
-          $('csvImportError').textContent = 'Choose one .csv file.';
-          return;
-        }
-        const file = files[0];
-        importDialog.close();
-        importFile(file);
-      }
-      $('importProducts').onclick = () => openImport('Import products', loadInventoryFile);
+      $('sidebarToggle').addEventListener('click',()=>setSidebarOpen(!$('app').classList.contains('sidebar-open')));$('sidebarBackdrop').addEventListener('click',()=>setSidebarOpen(false));$('workspaceNav').addEventListener('click',e=>{const button=e.target.closest('button');if(button&&button.id!=='adminAddProduct')setSidebarOpen(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('app').classList.contains('sidebar-open'))setSidebarOpen(false)});$('adminAddProduct').addEventListener('click',()=>showAdminPage('products'));$('manageStores').addEventListener('click',()=>showAdminPage('stores'));$('toggleStoresBtn').addEventListener('click',()=>toggleAdminPanel('adminStoresContent','toggleStoresBtn'));$('toggleInventoryBtn').addEventListener('click',()=>toggleAdminPanel('adminInventoryContent','toggleInventoryBtn'));$('adminInventorySearch').addEventListener('input',renderAdminInventory);
       $('refreshStores').onclick = ()=>refreshStores(true);
       const dialog=$('localStoreDialog'), form=$('localStoreForm'), nameField=$('localStoreName'), idField=$('localStoreId');
       $('addLocalStore').onclick=()=>{form.reset();idField.setCustomValidity('');nameField.setCustomValidity('');dialog.showModal();nameField.focus();};
@@ -827,22 +769,6 @@ const sharedSheet = (() => {
           STORES=uniqueStores([...STORES,store]);renderAdminStores();dialog.close();toast('Store saved in this browser');
         }catch{toast('Could not save the store in this browser');}
       };
-      $('browseCsv').onclick = () => picker.click();
-      picker.onchange = () => acceptCsv(picker.files);
-      importDialog.ondragover = event => event.preventDefault();
-      importDialog.ondrop = event => event.preventDefault();
-      dropZone.ondragover = event => {
-        event.preventDefault();
-        dropZone.classList.add('dragging');
-      };
-      dropZone.ondragleave = event => {
-        if (!dropZone.contains(event.relatedTarget)) dropZone.classList.remove('dragging');
-      };
-      dropZone.ondrop = event => {
-        event.preventDefault();
-        dropZone.classList.remove('dragging');
-        acceptCsv(event.dataTransfer.files);
-      };
       document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
       $('itemsBody').addEventListener('animationend',e=>e.target.classList.remove('recent'));
       $('itemSearch').oninput=searchItems;
@@ -852,7 +778,7 @@ const sharedSheet = (() => {
       new ResizeObserver(([entry])=>{
         document.documentElement.style.setProperty('--header-height',entry.target.offsetHeight+'px');
       }).observe(document.querySelector('.topbar'));
-      await loadAdminData();if(!restorePairedOrder()){if(STORES.length)restoreLastStore();setOrderId();}
+      loadAdminData();if(!restorePairedOrder()){if(STORES.length)restoreLastStore();setOrderId();}
       function scanInventoryIssue(barcode){
         const {inventoryByBarcode}=phoneInventory();
         const key=normalizeBarcode(barcode);
