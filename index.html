@@ -305,11 +305,7 @@
       function loadAdminData(){restoreStoreCache();inventoryHeaders=ADMIN_INVENTORY_HEADERS.slice();buildInventory()}
 // Both GitHub Pages apps share this read-only feed cache. Never store local overrides here.
 const sharedSheet = (() => {
-  const base = 'https://docs.google.com/spreadsheets/d/1vtZ2Xmb4eKPFs_v-D-nVNAm2_d2TtqqaMFO93TtaKxM/gviz/tq?headers=1&tqx=out:json&';
-  const feeds = {
-    products: ['gid=194156590&range=A1:D', ['sku','product name','barcodes']],
-    stores: ['gid=97757198&range=A1:B', ['store name','store id']]
-  };
+  const base = 'https://shared-inventory.cybersec-rhhs.workers.dev/';
   const db = new Promise((resolve,reject)=>{
     const req=indexedDB.open('shared-store-directory-v1',1);
     req.onupgradeneeded=()=>req.result.createObjectStore('feeds');
@@ -331,18 +327,14 @@ const sharedSheet = (() => {
     const previous=await cache(key);
     if(!force && previous && Date.now()-previous.at<870000)return previous;
     try{
-      const [query,headers]=feeds[key];
-      const response=await fetch(base+query,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
-      if(!response.ok)throw Error('Sheet unavailable');
-      const text=await response.text();
-      const result=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
-      const table=result.table;
-      if(!headers.every((h,i)=>table?.cols[i]?.label.trim().toLowerCase()===h))throw Error('Unexpected sheet headers');
-      const category=/^(parent[ _])?category$/i.test(table.cols[3]?.label?.trim());
-      const rows=table.rows.map(r=>headers.map((_,i)=>String(r.c[i]?.v??'').trim())
-        .concat(category?[String(r.c[3]?.v??'').trim()]:[])).filter(r=>r[0]&&r[1]);
-      if(!rows.length || (key==='products'&&!rows.some(r=>r[2]&&r[0]!=='VVVVVV'&&r[0]!=='DISLO')))throw Error('Empty sheet');
-      const fresh={at:Date.now(),version:result.sig,rows};
+      const version=previous?.version;
+      const url=base+key+(version?'?v='+encodeURIComponent(version):'');
+      const response=await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(30000)});
+      if(!response.ok)throw Error('Directory unavailable');
+      const rows=response.status===204 ? previous?.rows : await response.json();
+      if(!Array.isArray(rows)||!rows.length||!rows.every(r=>Array.isArray(r)&&r[0]&&r[1]))throw Error('Invalid directory');
+      const tag=response.status===204 ? version : response.headers.get('ETag')?.match(/[a-f0-9]{64}/i)?.[0];
+      const fresh={at:Date.now(),version:tag||String(Date.now()),rows};
       await cache(key,fresh);
       return fresh;
     }catch(e){
