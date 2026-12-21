@@ -3,6 +3,7 @@
 const modal=el('capture'), live=el('liveView'), video=live.querySelector('video');
 const continuous=el('continuousScan');
 const sheet=el('scanSheet'), manual=el('manualCode'), amount=el('scanAmount');
+const details=sheet.querySelector('.entryDetails'),amountError=el('amountError');
 const flash=el('flashScan'), hint=el('aimHint'), error=el('sheetError');
 const formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'];
 const valid=code=>/^[a-zA-Z0-9][a-zA-Z0-9 ._:/+-]{0,127}$/.test(code);
@@ -14,6 +15,8 @@ function position(){
   const v=window.visualViewport;
   modal.style.setProperty('--visible',(v?.height||innerHeight)+'px');
   modal.style.setProperty('--offset',(v?.offsetTop||0)+'px');
+  sheet.classList.toggle('compact',(v?.height||innerHeight)<320);
+  if(!sheet.hidden && document.activeElement===manual)details.scrollTop=details.scrollHeight;
 }
 window.visualViewport?.addEventListener('resize',position);
 window.visualViewport?.addEventListener('scroll',position);
@@ -98,6 +101,7 @@ function enter(code,kind,draft){
   amount.value=draft?.qty??'1';
   sheet.hidden=false;
   sheet.scrollTop=0;
+  details.scrollTop=0;
   lookup();stepState();open();keepDraft();
   if(!draft && !manualMode){navigator.vibrate?.(60);scanBeep();}
   if(manualMode)manual.focus();
@@ -117,11 +121,17 @@ document.addEventListener('scanBalances',({detail:groups})=>{
 });
 removeEntry.onclick=()=>{if(editCode)askDelete([editCode],removeEntry);};
 retryItem.onclick=()=>{if(editCode)resolveItem(editCode,error);};
-manual.oninput=lookup;
+manual.oninput=()=>{lookup();details.scrollTop=details.scrollHeight;};
+manual.onfocus=()=>{details.scrollTop=details.scrollHeight;};
 sheet.oninput=keepDraft;
 function stepState(){
-  el('lessScan').disabled=Number(amount.value)<=1;
-  el('moreScan').disabled=Number(amount.value)>=999999;
+  const validQty=/^[1-9]\d{0,5}$/.test(amount.value);
+  const invalid=amount.value!==''&&!validQty;
+  el('lessScan').disabled=!validQty||Number(amount.value)<=1;
+  el('moreScan').disabled=invalid||Number(amount.value)>=999999;
+  amountError.textContent=invalid?'Invalid quantity.':'';
+  amount.setAttribute('aria-invalid',String(invalid));
+  return validQty;
 }
 amount.oninput=()=>{stepState();error.textContent='';};
 amount.onfocus=()=>amount.select();
@@ -133,8 +143,12 @@ for(const [id,step] of [['lessScan',-1],['moreScan',1]])el(id).onclick=()=>{
 sheet.onsubmit=e=>{
   e.preventDefault();
   if(!paired || sheet.hidden || el('duplicateScan').open)return;
-  if(!editCode && !valid(current)){error.textContent='Invalid barcode.';manual.focus();return;}
-  if(!/^[1-9]\d{0,5}$/.test(amount.value)){error.textContent='Invalid quantity.';amount.focus();amount.select();return;}
+  if(!editCode && !valid(current)){error.textContent='Invalid barcode.';manual.focus();details.scrollTop=details.scrollHeight;return;}
+  if(!stepState()){
+    amountError.textContent='Invalid quantity.';
+    amount.setAttribute('aria-invalid','true');
+    amount.focus();amount.select();return;
+  }
   if(editCode){
     if(!balances().has(editCode)){dismiss();return;}
     if(!queueChange(editCode,Number(amount.value),'set')){error.textContent='Phone storage is full.';return;}
