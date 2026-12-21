@@ -193,7 +193,7 @@ async function connect(){
   }finally{if(token===attempt)startingPeer=false;updateSyncState();}
 }
 function forgetPhone(type){
-  paired=false;disconnect();
+  paired=false;el('capture').close();disconnect();
   const saved=savedDevice();
   if(saved?.room===device.room && saved.lease===device.lease)localStorage.removeItem(deviceKey);
   page(false);el('pairScanner').hidden=false;el('newItem').hidden=true;
@@ -244,6 +244,7 @@ function dial(c){
     }
     if(msg.type==='barcode-check'){
       const key=barcodeKey(msg.barcode);
+      document.dispatchEvent(new CustomEvent('inventoryLookup',{detail:msg}));
       if(!msg.reason && Array.isArray(msg.aliases))checkedCodes.set(key,msg.aliases);
       else checkedCodes.delete(key);
       if(!el('formPage').hidden && msg.barcode===el('barcode').value.trim()){
@@ -322,7 +323,7 @@ async function init(){
   localStorage.setItem(deviceKey,JSON.stringify(device));
   paired=true;el('store').textContent=device.name;el('newItem').disabled=false;
   for(const row of state.rows)if(row.name)names.set(barcodeKey(row.code),row.name);
-  renderItems();restoreEntry();loadNames();connect();
+  renderItems();restoreEntry();loadNames().then(()=>document.dispatchEvent(new Event('namesLoaded')));connect();
 }
 function reconnect(){
   if(paused || !paired || startingPeer)return;
@@ -357,6 +358,9 @@ el('scanForm').onsubmit=event=>{
   }
   if(!quantityOK){quantity.focus();quantity.select();return;}
   const qty=Number(quantity.value);
+  submitProduct(barcode,qty,saveScan);
+};
+function submitProduct(barcode,qty,commit){
   const totals=balances();
   const existing=editing || duplicateCode(barcode,totals);
   const current=totals.get(existing)||0;
@@ -373,13 +377,13 @@ el('scanForm').onsubmit=event=>{
     dialog.querySelector('form').onsubmit=choice=>{
       choice.preventDefault();
       dialog.close();
-      if(choice.submitter?.value==='add')saveScan(existing,qty);
+      if(choice.submitter?.value==='add')commit(existing,qty);
     };
     dialog.showModal();
     return;
   }
-  saveScan(barcode,qty);
-};
+  commit(barcode,qty);
+}
 function saveScan(barcode,qty){
   el('scanRejection').textContent='';
   if(!queueChange(barcode,qty,editing?"set":"add"))return;
@@ -417,9 +421,10 @@ function showSaved(){
 }
 let editing=null,selecting=false;
 const selected=new Set();
-function queueChange(barcode,qty,action){
+function queueChange(barcode,qty,action,localName){
   try{
     const change={id:crypto.randomUUID(),barcode,qty,action,sent:false};
+    if(localName)change.localName=localName;
     const aliases=checkedCodes.get(barcodeKey(barcode));
     if(aliases?.length>1)change.aliases=aliases;
     persist({...state,pending:[...state.pending,change]});updateSyncState();return true;
@@ -482,9 +487,9 @@ function balances(){
 }
 function renderReview(){
   const name=scanName(editing), unmatched=name==='Barcode not in inventory';
-  el('reviewName').textContent=unmatched?editing:name;
-  el('reviewNameLabel').textContent=unmatched?'Barcode':'Product';
-  el('reviewBarcode').parentElement.hidden=unmatched;
+  el('reviewName').textContent=unmatched?(localTitle(editing)||editing):name;
+  el('reviewNameLabel').textContent=unmatched&&!localTitle(editing)?'Barcode':'Product';
+  el('reviewBarcode').parentElement.hidden=unmatched&&!localTitle(editing);
   el('resolveBarcode').hidden=!unmatched;
   if(!unmatched)el('resolveHelp').textContent='';
   el('reviewBarcode').textContent=editing;
@@ -506,11 +511,14 @@ el('resolveBarcode').onclick=()=>{
   inventoryRetryAt.delete(key);
   flush();
 };
+function localTitle(code){
+  return state.pending.find(op=>op.localName && barcodeKey(op.barcode)===barcodeKey(code))?.localName;
+}
 function scanName(barcode){
   const key=barcodeKey(barcode);
   if(state.pending.some(op=>op.awaitingInventory && barcodeKey(op.barcode)===key))
     return 'Barcode not in inventory';
-  return names.get(key)||'Unrecognized product';
+  return names.get(key)||localTitle(barcode)||'Unrecognized product';
 }
 const search=el('findItem');
 let recentCode='',listOffset=0,returnCode=null;
@@ -561,7 +569,7 @@ function renderItems(){
     const unmatched=name==='Barcode not in inventory';
     if(query && !barcode.toLowerCase().includes(query) && !name.toLowerCase().includes(query))continue;
     visible.add(barcode);
-    title.textContent=unmatched?barcode:name;
+    title.textContent=unmatched?(localTitle(barcode)||barcode):name;
     detail.append(title);
     const label=document.createElement(unmatched?'span':'small');
     label.textContent=unmatched?'Unrecognized Barcode':barcode;
@@ -780,7 +788,7 @@ function openForm(code=null){
   page(true,code);
 }
 function leave(){if(history.state?.scanForm)history.back();else page(false);}
-el('newItem').onclick=()=>openForm();
+
 function backFromItem(){
   discardEntry();
   if(editing && !el('formPage').hidden && !history.state?.edit)page(true,editing);

@@ -1,9 +1,9 @@
-const release='96';
+const release='97';
 const cacheName='po-mobile-store-v'+release;
 self.addEventListener('message',event=>{
   if(event.data?.type==='scanner-release')event.source?.postMessage({type:'scanner-release',release});
 });
-const files=['./','index.html','scanner.css?v=91','phone.js?v=96','product-names.json','socket.js?v=80','install.js?v=91','vendor/html5-qrcode.min.js','icon-192.png','icon-512.png','manifest.webmanifest'];
+const files=['./','index.html','scanner.css?v=97','phone.js?v=97','capture.js?v=97','decode.js?v=97','vendor/zxing.js','vendor/zxing_reader.wasm','product-names.json','socket.js?v=80','install.js?v=91','vendor/html5-qrcode.min.js','icon-192.png','icon-512.png','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files.map(file=>new Request(new URL(file,self.registration.scope),{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([caches.delete('po-mobile-store-v62'),caches.delete('po-mobile-store-v61')]).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

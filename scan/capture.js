@@ -1,0 +1,284 @@
+(()=>{
+'use strict';
+const modal=el('capture'), live=el('liveView'), video=live.querySelector('video');
+const continuous=el('continuousScan');
+const sheet=el('scanSheet'), manual=el('manualCode'), amount=el('scanAmount'), custom=el('customName');
+const flash=el('flashScan'), hint=el('aimHint'), error=el('sheetError');
+const formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'];
+const valid=code=>/^[a-zA-Z0-9][a-zA-Z0-9 ._:/+-]{0,127}$/.test(code);
+const draftKey=entryKey+'-capture';
+let session, previous='', clearFrames=0, lookupTimer, current='', manualMode=false;
+function position(){
+  const v=window.visualViewport;
+  modal.style.setProperty('--visible',(v?.height||innerHeight)+'px');
+  modal.style.setProperty('--offset',(v?.offsetTop||0)+'px');
+}
+window.visualViewport?.addEventListener('resize',position);
+window.visualViewport?.addEventListener('scroll',position);
+window.addEventListener('resize',position);
+function open(){
+  position();
+  if(!modal.open)modal.showModal();
+}
+function release(){
+  const s=session;
+  session=null;
+  if(!s)return;
+  clearTimeout(s.timer);
+  s.worker?.terminate();
+  s.stream?.getTracks().forEach(t=>t.stop());
+  video.srcObject=null;
+  live.hidden=true;
+}
+function close(){
+  release();
+  sheet.hidden=true;
+  clearTimeout(lookupTimer);
+  modal.close();
+}
+modal.addEventListener('close',()=>{if(!modal.open)release();});
+modal.oncancel=e=>{e.preventDefault();if(sheet.hidden)close();else dismiss();};
+el('exitScan').onclick=close;
+window.addEventListener('pagehide',close);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && session){
+    release();
+    if(sheet.hidden)close();
+  }
+});
+function keepDraft(){
+  if(sheet.hidden)return;
+  try{localStorage.setItem(draftKey,JSON.stringify({code:manual.value,qty:amount.value,name:custom.value,lease:device.lease}));}
+  catch{error.textContent='Phone storage is full.';}
+}
+function dismiss(){
+  try{localStorage.removeItem(draftKey);}catch{}
+  clearTimeout(lookupTimer);
+  sheet.hidden=true;
+  current='';
+  if(!session)close();
+  else if(session.track?.readyState==='live')video.play().catch(()=>{});
+}
+el('dismissEntry').onclick=dismiss;
+function product(name){
+  el('sheetName').textContent=name || (manualMode?'Enter barcode':'New product');
+  el('customLabel').hidden=Boolean(name)||!valid(current);
+  if(!name && !custom.value)custom.value=localTitle(current)||'';
+  if(name)error.textContent='';
+}
+function lookup(){
+  current=manual.value.trim();
+  error.textContent='';
+  product(names.get(barcodeKey(current)));
+  clearTimeout(lookupTimer);
+  if(valid(current)&&ready&&link?.open)lookupTimer=setTimeout(()=>{
+    sendToDesktop({type:'check-barcode',order:device.order,barcode:current});
+  },manualMode?220:0);
+}
+document.addEventListener('inventoryLookup',({detail:m})=>{
+  if(sheet.hidden || m.barcode!==current)return;
+  if(m.name&&!m.reason){names.set(barcodeKey(current),m.name);product(m.name);}
+  else if(m.reason==='Barcode not in inventory')product('');
+});
+document.addEventListener('namesLoaded',()=>{if(!sheet.hidden)lookup();});
+function enter(code,kind,draft){
+  if(!paired || (!sheet.hidden && kind!=='hardware'))return;
+  if(kind==='hardware')release();
+  manualMode=kind==='manual';
+  live.hidden=!session;
+  sheet.reset();
+  manual.value=code;
+  el('manualLabel').hidden=!manualMode;
+  el('sheetCode').textContent=manualMode?'':code;
+  custom.value=draft?.name||'';
+  amount.value=draft?.qty??'1';
+  sheet.hidden=false;
+  lookup();stepState();open();keepDraft();
+  if(!draft && !manualMode){navigator.vibrate?.(60);scanBeep();}
+  if(manualMode)manual.focus();
+  else if(kind==='hardware'){amount.focus();amount.select();}
+  else el('dismissEntry').focus({preventScroll:true});
+}
+manual.oninput=()=>{custom.value='';lookup();};
+sheet.oninput=keepDraft;
+function stepState(){
+  el('lessScan').disabled=Number(amount.value)<=1;
+  el('moreScan').disabled=Number(amount.value)>=999999;
+}
+amount.oninput=()=>{stepState();error.textContent='';};
+amount.onfocus=()=>amount.select();
+amount.onclick=()=>amount.select();
+for(const [id,step] of [['lessScan',-1],['moreScan',1]])el(id).onclick=()=>{
+  amount.value=Math.max(1,Math.min(999999,(parseInt(amount.value,10)||0)+step));
+  stepState();keepDraft();error.textContent='';
+};
+sheet.onsubmit=e=>{
+  e.preventDefault();
+  if(!paired || sheet.hidden || el('duplicateScan').open)return;
+  if(!valid(current)){error.textContent='Invalid barcode.';manual.focus();return;}
+  if(!el('customLabel').hidden && !custom.value.trim()){error.textContent='Enter a product name.';custom.focus();return;}
+  if(!/^[1-9]\d{0,5}$/.test(amount.value)){error.textContent='Invalid quantity.';amount.focus();amount.select();return;}
+  const name=el('customLabel').hidden?'':custom.value.trim();
+  submitProduct(current,Number(amount.value),(barcode,qty)=>{
+    if(sheet.hidden||!paired)return;
+    if(!queueChange(barcode,qty,'add',name)){error.textContent='Phone storage is full.';return;}
+    recentCode=barcodeKey(barcode);
+    search.value='';searchOpen=false;
+    if(!continuous.checked || !session?.stream || session.ended)release();
+    dismiss();renderItems();setTimeout(flush,0);
+  });
+};
+el('typeScan').onclick=()=>enter('','manual');
+async function torch(s,on){
+  if(!s.track||s.busy)return;
+  s.busy=true;
+  try{
+    await s.track.applyConstraints({advanced:[{torch:on}]});
+    if(session===s){s.light=on;flash.setAttribute('aria-pressed',String(on));}
+  }catch{if(session===s)flash.disabled=true;}
+  finally{s.busy=false;}
+}
+flash.onclick=()=>{if(session){session.manualLight=true;torch(session,!session.light);}};
+function lowLight(s){
+  if(flash.disabled||s.light||s.manualLight||performance.now()-s.lastSample<400)return;
+  s.lastSample=performance.now();
+  const ctx=s.sample;
+  ctx.drawImage(video,0,0,16,12);
+  const pixels=ctx.getImageData(0,0,16,12).data;
+  let sum=0;
+  for(let i=0;i<pixels.length;i+=4)sum+=(pixels[i]+2*pixels[i+1]+pixels[i+2])/4;
+  s.dark=sum/192<40?s.dark+1:0;
+  if(s.dark>=3)torch(s,true);
+}
+function unavailable(s,text='Use the device scanner button'){
+  if(session!==s)return;
+  s.ended=true;
+  clearTimeout(s.timer);
+  s.stream?.getTracks().forEach(t=>t.stop());
+  s.worker?.terminate();
+  flash.disabled=true;
+  live.classList.add('noVideo');
+  hint.textContent=text;
+}
+function result(s,code='',format){
+  if(session!==s)return;
+  if(sheet.hidden){
+    if(!code){if(++clearFrames>=4)previous='';}
+    else{
+      clearFrames=0;
+      const type=Html5QrcodeSupportedFormats[String(format).toUpperCase().replace(/[-_ ]/g,'').replace(/^(EAN|UPC)/,'$1_')];
+      if(previous!==code && s.filter(code,type,s.frame)){
+        previous=code;
+        s.filter=productReadFilter();
+        enter(code,'camera');
+      }
+    }
+  }
+  schedule(s);
+}
+function schedule(s){
+  if(session===s&&!s.ended)s.timer=setTimeout(()=>tick(s),Math.max(0,80-(performance.now()-s.start)));
+}
+async function tick(s){
+  if(session!==s||s.ended)return;
+  s.start=performance.now();
+  if(!sheet.hidden || video.readyState<2 || s.frame===video.currentTime)return schedule(s);
+  s.frame=video.currentTime;
+  lowLight(s);
+  if(s.detector){
+    try{
+      const [hit]=await s.detector.detect(video);
+      return result(s,hit?.rawValue,hit?.format);
+    }catch{s.detector=null;}
+  }
+  if(session!==s)return;
+  try{
+    if(!s.worker){
+      s.worker=new Worker('decode.js?v=97');
+      s.worker.onmessage=({data})=>data.failed?unavailable(s,'Type a barcode or use the device scanner button'):result(s,data.code,data.format);
+      s.worker.onerror=()=>unavailable(s,'Type a barcode or use the device scanner button');
+    }
+    if(window.OffscreenCanvas && window.createImageBitmap){
+      const bitmap=await createImageBitmap(video);
+      if(session!==s){bitmap.close();return;}
+      s.worker.postMessage(bitmap,[bitmap]);
+    }else{
+      const canvas=s.canvas ||= document.createElement('canvas');
+      canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(video,0,0);
+      const frame=ctx.getImageData(0,0,canvas.width,canvas.height);
+      s.worker.postMessage(frame,[frame.data.buffer]);
+    }
+  }catch{unavailable(s,'Type a barcode or use the device scanner button');}
+}
+el('newItem').onclick=async()=>{
+  if(!paired||session)return;
+  enableScanSound();
+  previous='';clearFrames=0;
+  continuous.checked=false;
+  const s=session={filter:productReadFilter(),dark:0,lastSample:0};
+  live.hidden=false;live.classList.remove('noVideo');
+  hint.textContent='Hold the barcode in view';
+  flash.disabled=true;flash.setAttribute('aria-pressed','false');
+  open();
+  if(!isSecureContext || (location.protocol!=='https:' && location.hostname!=='localhost'))return unavailable(s,'Open with HTTPS to use the camera.');
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{
+      facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},focusMode:{ideal:'continuous'}
+    }});
+    if(session!==s){stream.getTracks().forEach(t=>t.stop());return;}
+    s.stream=stream;s.track=stream.getVideoTracks()[0];
+    s.track.onended=()=>unavailable(s);
+    const caps=s.track.getCapabilities?.()||{};
+    flash.disabled=!caps.torch;
+    if(caps.focusMode?.includes('continuous'))await s.track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+    if(session!==s)return;
+    video.srcObject=stream;
+    await video.play();
+    const sample=document.createElement('canvas');sample.width=16;sample.height=12;
+    s.sample=sample.getContext('2d',{willReadFrequently:true});
+    try{
+      const supported=await BarcodeDetector.getSupportedFormats();
+      if(formats.every(f=>supported.includes(f)))s.detector=new BarcodeDetector({formats});
+    }catch{}
+    tick(s);
+  }catch{unavailable(s);}
+};
+// Hold fast digit bursts until Enter. Replay ordinary typing into its original field.
+let digits='',target,last=0,timer;
+function replay(){
+  clearTimeout(timer);
+  const value=digits;digits='';
+  if(!value || !(target instanceof HTMLInputElement) || target.readOnly || target.disabled)return;
+  const room=target.maxLength<0?value.length:target.maxLength-target.value.length+target.selectionEnd-target.selectionStart;
+  target.setRangeText(value.slice(0,Math.max(0,room)),target.selectionStart,target.selectionEnd,'end');
+  target.dispatchEvent(new Event('input',{bubbles:true}));
+}
+window.addEventListener('keydown',e=>{
+  if(!paired || el('listPage').hidden || selecting ||
+     document.querySelector('dialog[open]:not(#capture)') || e.isComposing || e.altKey || e.ctrlKey || e.metaKey)return;
+  if(!sheet.hidden && e.target!==manual)return;
+  const now=e.timeStamp;
+  if(now-last>=50 || target!==e.target)replay();
+  if(/^\d$/.test(e.key)&&!e.repeat){
+    e.preventDefault();e.stopImmediatePropagation();
+    digits+=e.key;target=e.target;last=now;
+    clearTimeout(timer);timer=setTimeout(replay,55);return;
+  }
+  if(e.key==='Enter' && digits.length>=6){
+    e.preventDefault();e.stopImmediatePropagation();
+    const code=digits;digits='';clearTimeout(timer);
+    if(valid(code))enter(code,'hardware');
+    return;
+  }
+  replay();
+},true);
+window.addEventListener('blur',replay);
+if(paired && !el('listPage').hidden){
+  try{
+    const draft=JSON.parse(localStorage.getItem(draftKey));
+    if(draft?.lease===device.lease && draft?.code)enter(draft.code,'manual',draft);
+  }catch{}
+}
+})();
