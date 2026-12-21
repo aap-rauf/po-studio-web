@@ -421,10 +421,9 @@ function showSaved(){
 }
 let editing=null,selecting=false;
 const selected=new Set();
-function queueChange(barcode,qty,action,localName){
+function queueChange(barcode,qty,action){
   try{
     const change={id:crypto.randomUUID(),barcode,qty,action,sent:false};
-    if(localName)change.localName=localName;
     const aliases=checkedCodes.get(barcodeKey(barcode));
     if(aliases?.length>1)change.aliases=aliases;
     persist({...state,pending:[...state.pending,change]});updateSyncState();return true;
