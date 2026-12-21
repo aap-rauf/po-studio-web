@@ -154,7 +154,7 @@ async function torch(s,on){
   if(!s.track||s.busy)return;
   s.busy=true;
   try{
-    await s.track.applyConstraints({advanced:[{torch:on}]});
+    await s.track.applyConstraints({advanced:[...s.controls,{torch:on}]});
     if(session===s){s.light=on;flash.setAttribute('aria-pressed',String(on));}
   }catch{if(session===s)flash.disabled=true;}
   finally{s.busy=false;}
@@ -233,6 +233,51 @@ async function tick(s){
     }
   }catch{unavailable(s,'Type a barcode or use the device scanner button');}
 }
+// Android may expose several rear lenses, with the ultra-wide listed first.
+async function openProductCamera(s){
+  const media=navigator.mediaDevices;
+  const samsung=await galaxyS25Ultra;
+  const quality={width:{ideal:1920},height:{ideal:1080},focusMode:{ideal:'continuous'}};
+  const rank=cam=>{
+    if(/front|user|facetime/i.test(cam.label))return 5;
+    if(isUltraWide(cam.label)||/macro|telephoto|\b[235]x\b/i.test(cam.label))return 4;
+    if(/main|standard|\b1(?:[.,]0)?\s*[x×]/i.test(cam.label))return 0;
+    if(/\bcamera2?\s+0\b/i.test(cam.label)&&/back|rear/i.test(cam.label))return samsung?0.25:0.5;
+    const score=cameraRank(cam,samsung);
+    return score===0?0.75:score;
+  };
+  async function cameras(){
+    try{
+      return (await media.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId&&d.label)
+        .sort((a,b)=>rank(a)-rank(b));
+    }catch{return [];}
+  }
+  async function acquire(selection){
+    if(session!==s)return null;
+    const stream=await media.getUserMedia({audio:false,video:{...quality,...selection}});
+    if(session!==s){stream.getTracks().forEach(t=>t.stop());return null;}
+    s.stream=stream;
+    return stream;
+  }
+  const fallback=()=>acquire({facingMode:{ideal:'environment'}});
+  let list=await cameras();
+  if(!list.some(d=>rank(d)<2)){
+    // Permission can reveal the physical devices. Never display the probe stream.
+    const probe=await fallback();
+    if(!probe)return null;
+    const track=probe.getVideoTracks()[0];
+    list=await cameras();
+    const best=list[0],active=list.find(d=>d.deviceId===track.getSettings().deviceId)||track;
+    if(!best||rank(best)>=2||rank(active)<=rank(best))return probe;
+    probe.getTracks().forEach(t=>t.stop());
+  }
+  for(const camera of list){
+    if(rank(camera)>=2)break;
+    try{return await acquire({deviceId:{exact:camera.deviceId}});}
+    catch(e){if(e.name==='NotAllowedError'||e.name==='SecurityError')throw e;}
+  }
+  return fallback();
+}
 el('newItem').onclick=async()=>{
   if(!paired||session)return;
   enableScanSound();
@@ -245,16 +290,18 @@ el('newItem').onclick=async()=>{
   open();
   if(!isSecureContext || (location.protocol!=='https:' && location.hostname!=='localhost'))return unavailable(s,'Open with HTTPS to use the camera.');
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{
-      facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},focusMode:{ideal:'continuous'}
-    }});
+    const stream=await openProductCamera(s);
+    if(!stream)return;
     if(session!==s){stream.getTracks().forEach(t=>t.stop());return;}
     s.stream=stream;s.track=stream.getVideoTracks()[0];
     s.track.onended=()=>unavailable(s);
     const caps=s.track.getCapabilities?.()||{};
-    flash.disabled=!caps.torch;
-    if(caps.focusMode?.includes('continuous'))await s.track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+    s.controls=[];
+    if(caps.focusMode?.includes('continuous'))s.controls.push({focusMode:'continuous'});
+    if(await galaxyS25Ultra && caps.zoom?.min<=1 && caps.zoom.max>=1 && s.track.getSettings().facingMode!=='user')s.controls.push({zoom:1});
+    if(s.controls.length)await s.track.applyConstraints({advanced:s.controls}).catch(()=>{});
     if(session!==s)return;
+    flash.disabled=!caps.torch;
     video.srcObject=stream;
     await video.play();
     const sample=document.createElement('canvas');sample.width=16;sample.height=12;
