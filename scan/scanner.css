@@ -349,7 +349,13 @@ body:has(#capture[open]){overflow:hidden}
 #capture .scanStep button{font-size:24px;background:#edf5f1;color:#1B5E4B;border-radius:0}
 #scanSheet #scanAmount{text-align:center;font-size:20px;font-weight:600;border:none}
 #sheetError{margin:0;color:#ab291f;font-size:14px}
-#capture #commitScan{position:sticky;bottom:0;width:100%;border-radius:12px;font-size:16px;font-weight:650;margin-top:4px;box-shadow:0 8px 0 white}
+.itemRow b{font-weight:700}
+.sheetActions{display:flex;gap:10px;position:sticky;bottom:0;background:white;padding-top:4px;box-shadow:0 16px 0 white}
+#capture .sheetActions button{flex:1;width:auto;border-radius:12px;font-size:16px;font-weight:650}
+#capture #removeEntry{color:#b42318;background:#fff4f3;border:1px solid #f6c6bf}
+#capture #retryItem{width:auto;height:40px;border-radius:10px;padding:0 14px;align-self:flex-start}
+#itemToast:not([hidden]){position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;min-height:46px;padding:0 18px;border-radius:14px;color:white;background:#14392f;box-shadow:0 4px 16px #14392f29;font-size:15px;white-space:nowrap;z-index:10}
+#itemToast button{background:transparent;color:#f5c35d;font-weight:700;padding:0 4px;min-height:44px;border:0}
 @media(prefers-reduced-motion:no-preference){
  #scanSheet{animation:raiseEntry .22s ease-out}
  @keyframes raiseEntry{from{transform:translateY(100%)}}

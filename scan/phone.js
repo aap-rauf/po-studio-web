@@ -495,9 +495,10 @@ function renderReview(){
   el('reviewQty').textContent=balances().get(editing)||0;
 }
 el('resolveBarcode').onclick=()=>{
-  const barcode=editing;
+  resolveItem(editing,el('resolveHelp'));
+};
+function resolveItem(barcode,help){
   if(!barcode)return;
-  const help=el('resolveHelp');
   if(!ready || !link?.open){
     help.textContent='Connect to the desktop to check inventory.';
     return;
@@ -610,9 +611,14 @@ function renderItems(){
     button.onclick=()=>{
       if(held){held=false;return;}
       if(selecting){if(selected.has(barcode))selected.delete(barcode);else selected.add(barcode);renderItems();}
-      else openForm(barcode);
+      else document.dispatchEvent(new CustomEvent('editScan',{detail:barcode}));
     };
-    count.textContent='× '+qty.toLocaleString();count.setAttribute('aria-label','Quantity '+qty);button.append(detail,count);li.append(button);rows.append(li);
+    count.textContent='× '+qty.toLocaleString();count.setAttribute('aria-label','Quantity '+qty);
+    button.append(detail,count);
+    if(!selecting){
+      button.setAttribute('aria-label','Edit '+title.textContent+', barcode '+barcode+', quantity '+qty);
+    }
+    li.append(button);rows.append(li);
   }
   list.append(rows);
   el('noMatches').hidden=!query || list.childElementCount>0;
@@ -625,7 +631,8 @@ function renderItems(){
   toggle.setAttribute('aria-checked',all?'true':selected.size?'mixed':'false');
   toggle.setAttribute('aria-label',toggle.textContent+(query?' matching results':' items'));
   if(!groups.size){selecting=false;selected.clear();}
-  if(deletion && (deletion.trigger===el("deleteSelected") ? !selecting || selected.size!==deletion.codes.length || deletion.codes.some(code=>!selected.has(code)) : !groups.has(editing)))dismissDelete();
+  if(deletion && (deletion.trigger===el("deleteSelected") ? !selecting || selected.size!==deletion.codes.length || deletion.codes.some(code=>!selected.has(code)) : !groups.has(deletion.codes[0])))dismissDelete();
+  document.dispatchEvent(new CustomEvent('scanBalances',{detail:groups}));
   focusRow?.focus({preventScroll:true});
   el('storeHeader').hidden=selecting;
   el('selectionBar').hidden=!selecting;el('selectMode').hidden=!selecting;
@@ -635,7 +642,24 @@ function renderItems(){
   el('deleteSelected').disabled=!selected.size;
   el('empty').hidden=groups.size>0 || !!query;el('itemCount').textContent=groups.size+(groups.size===1?' item':' items');updateSyncState();
 }
+function itemNotice(text,undo){
+  const toast=el('itemToast'),button=toast.querySelector('button');
+  clearTimeout(itemNotice.timer);
+  function hide(){toast.hidden=true;button.onclick=null;}
+  button.hidden=!undo;
+  button.onclick=undo?()=>{if(undo())hide();}:null;
+  toast.hidden=false;
+  toast.querySelector('span').textContent=text;
+  itemNotice.timer=setTimeout(hide,undo?5000:1600);
+}
 function removeCodes(codes){
+  const before=balances();
+  const removed=codes.filter(code=>before.has(code)).map(barcode=>({
+    barcode,qty:before.get(barcode),action:'set',sent:false,id:crypto.randomUUID(),
+    aliases:checkedCodes.get(barcodeKey(barcode)),localName:localTitle(barcode),
+    awaitingInventory:scanName(barcode)==='Barcode not in inventory'
+  }));
+  if(!removed.length)return false;
   const targets=new Map(codes.map(code=>[barcodeKey(code),code]));
   const needsDelete=new Set(state.rows.map(row=>barcodeKey(row.code)));
   const pending=state.pending.filter(op=>{
@@ -651,6 +675,15 @@ function removeCodes(codes){
   }
   try{persist({...state,pending});}
   catch{message('Phone storage is full.');return false;}
+  itemNotice(removed.length===1?'Item deleted':'Items deleted',()=>{
+    if(!paired)return false;
+    // A delete may already have reached the desktop. Restore via the same durable queue.
+    const current=balances();
+    const restore=removed.filter(op=>!duplicateCode(op.barcode,current));
+    try{persist({...state,pending:state.pending.concat(restore)});}
+    catch{itemNotice('Phone storage is full.');return false;}
+    renderItems();flush();return true;
+  });
   if(history.state?.selection){
     selected.clear();history.back();flush();return true;
   }
@@ -705,7 +738,11 @@ el('confirmDelete').onclick=()=>{
   if(!deletion)return;
   const {codes,trigger}=deletion;
   dismissDelete();
-  if(removeCodes(codes) && trigger===el('deleteItem'))leave();
+  if(!removeCodes(codes)){
+    if(trigger===el('removeEntry'))el('sheetError').textContent='Could not delete item.';
+    return;
+  }
+  if(trigger===el('deleteItem'))leave();
 };
 function page(form,code=null,edit=false){
   dismissDelete();

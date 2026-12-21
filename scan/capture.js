@@ -7,6 +7,8 @@ const flash=el('flashScan'), hint=el('aimHint'), error=el('sheetError');
 const formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'];
 const valid=code=>/^[a-zA-Z0-9][a-zA-Z0-9 ._:/+-]{0,127}$/.test(code);
 const draftKey=entryKey+'-capture';
+let editCode=null;
+const removeEntry=el('removeEntry'),retryItem=el('retryItem');
 let session, previous='', clearFrames=0, lookupTimer, current='', manualMode=false;
 function position(){
   const v=window.visualViewport;
@@ -47,12 +49,13 @@ document.addEventListener('visibilitychange',()=>{
   }
 });
 function keepDraft(){
-  if(sheet.hidden)return;
+  if(sheet.hidden || editCode)return;
   try{localStorage.setItem(draftKey,JSON.stringify({code:manual.value,qty:amount.value,lease:device.lease}));}
   catch{error.textContent='Phone storage is full.';}
 }
 function dismiss(){
-  try{localStorage.removeItem(draftKey);}catch{}
+  if(!editCode)try{localStorage.removeItem(draftKey);}catch{}
+  editCode=null;
   clearTimeout(lookupTimer);
   sheet.hidden=true;
   current='';
@@ -61,7 +64,7 @@ function dismiss(){
 }
 el('dismissEntry').onclick=dismiss;
 function product(name){
-  el('sheetName').textContent=name || (manualMode?'Enter barcode':'Scanned barcode');
+  el('sheetName').textContent=name || (editCode?'Unrecognized barcode':manualMode?'Enter barcode':'Scanned barcode');
   if(name)error.textContent='';
 }
 function lookup(){
@@ -83,6 +86,10 @@ function enter(code,kind,draft){
   if(!paired || (!sheet.hidden && kind!=='hardware'))return;
   if(kind==='hardware')release();
   manualMode=kind==='manual';
+  editCode=kind==='edit'?code:null;
+  modal.setAttribute('aria-label',editCode?'Edit item':'Scan Barcode');
+  removeEntry.hidden=!editCode;
+  retryItem.hidden=!editCode || scanName(code)!=='Barcode not in inventory';
   live.hidden=!session;
   sheet.reset();
   manual.value=code;
@@ -90,12 +97,26 @@ function enter(code,kind,draft){
   el('sheetCode').textContent=manualMode?'':code;
   amount.value=draft?.qty??'1';
   sheet.hidden=false;
+  sheet.scrollTop=0;
   lookup();stepState();open();keepDraft();
   if(!draft && !manualMode){navigator.vibrate?.(60);scanBeep();}
   if(manualMode)manual.focus();
   else if(kind==='hardware'){amount.focus();amount.select();}
   else el('dismissEntry').focus({preventScroll:true});
 }
+document.addEventListener('editScan',({detail:code})=>{
+  const qty=balances().get(code);
+  if(qty)enter(code,'edit',{qty});
+});
+document.addEventListener('scanBalances',({detail:groups})=>{
+  if(!editCode || sheet.hidden)return;
+  if(!groups.has(editCode)){dismiss();return;}
+  retryItem.hidden=scanName(editCode)!=='Barcode not in inventory';
+  const name=names.get(barcodeKey(editCode));
+  if(name && retryItem.hidden)el('sheetName').textContent=name;
+});
+removeEntry.onclick=()=>{if(editCode)askDelete([editCode],removeEntry);};
+retryItem.onclick=()=>{if(editCode)resolveItem(editCode,error);};
 manual.oninput=lookup;
 sheet.oninput=keepDraft;
 function stepState(){
@@ -112,8 +133,13 @@ for(const [id,step] of [['lessScan',-1],['moreScan',1]])el(id).onclick=()=>{
 sheet.onsubmit=e=>{
   e.preventDefault();
   if(!paired || sheet.hidden || el('duplicateScan').open)return;
-  if(!valid(current)){error.textContent='Invalid barcode.';manual.focus();return;}
+  if(!editCode && !valid(current)){error.textContent='Invalid barcode.';manual.focus();return;}
   if(!/^[1-9]\d{0,5}$/.test(amount.value)){error.textContent='Invalid quantity.';amount.focus();amount.select();return;}
+  if(editCode){
+    if(!balances().has(editCode)){dismiss();return;}
+    if(!queueChange(editCode,Number(amount.value),'set')){error.textContent='Phone storage is full.';return;}
+    dismiss();renderItems();itemNotice('Saved');flush();return;
+  }
   submitProduct(current,Number(amount.value),(barcode,qty)=>{
     if(sheet.hidden||!paired)return;
     if(!queueChange(barcode,qty,'add')){error.textContent='Phone storage is full.';return;}
