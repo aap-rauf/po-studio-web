@@ -325,10 +325,8 @@ body:has(#capture[open]){overflow:hidden}
 #liveView.expanded .captureTop{height:80px;text-shadow:0 1px 3px #000,0 0 6px #000}
 #liveView.expanded #areaSize{top:calc(16px + env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
 #liveView.expanded #exitScan{left:max(16px,env(safe-area-inset-left))}
-#liveView:not(.noVideo) #aimHint{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap}
-#liveView.expanded:not(.noVideo) #aimHint{top:auto;bottom:calc(80px + env(safe-area-inset-bottom))}
+#liveView:not(.noVideo) #aimHint{display:none}
 @media(max-height:420px){
- #liveView:not(.noVideo) #aimHint{display:none}
  .brackets{height:min(38dvh,calc(100dvh - 156px))}
 }
 .brackets i{position:absolute;width:28px;height:28px;border:solid #54d99b;border-width:4px 0 0 4px;border-radius:14px 0 0 0}

@@ -323,7 +323,7 @@ el('newItem').onclick=async()=>{
   continuous.checked=false;
   const s=session={filter:productReadFilter(),dark:0,lastSample:0};
   live.hidden=false;live.classList.remove('noVideo');
-  hint.textContent='Hold the barcode in view';
+  hint.textContent='';
   flash.disabled=true;flash.setAttribute('aria-pressed','false');
   open();
   if(!isSecureContext || (location.protocol!=='https:' && location.hostname!=='localhost'))return unavailable(s,'Open with HTTPS to use the camera.');
