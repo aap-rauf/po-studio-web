@@ -28,7 +28,6 @@ async function setupPhoneInbox({currentStore, storeLabel, session, rows, apply, 
     if(phone){
       const time=syncTime.get(phone);
       details.textContent=[phoneNames.get(phone)||'Phone scanner',
-        'Encrypted sync',
         time?'Last sync '+clock.format(time):''].filter(Boolean).join(' · ');
     }
     status(phone?'Phone connected':pairingStatus);

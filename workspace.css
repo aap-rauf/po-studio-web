@@ -80,6 +80,13 @@ tbody tr:hover{background:#f5f9f6}
 #clearItems{padding-inline:6px}
 .saved-head{justify-content:flex-start;gap:10px;flex-wrap:wrap}
 #draftQuery{width:min(420px,100%);flex:1 1 200px;max-width:480px}
+#draftSort{
+  appearance:none;flex:0 0 152px;padding:0 36px 0 12px;cursor:pointer;
+  background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231B5E4B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center/18px;
+}
+#draftSort:hover{border-color:#719687}
+#draftSort:focus-visible{outline:2px solid #1b5e4b;outline-offset:2px}
+@media(forced-colors:active){#draftSort{appearance:auto;background-image:none;padding-right:8px}}
 #newOrderBtn{margin-left:auto}
 .draft-info strong{font-size:15px}
 .draft-info span,.draft-totals,.empty-state,.empty-state strong{font-size:14px}

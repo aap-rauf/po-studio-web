@@ -320,8 +320,9 @@ body:has(#capture[open]){overflow:hidden}
 .noVideo .captureTop{color:#14392f;text-shadow:none}
 .aim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,640px);text-align:center;pointer-events:none}
 .brackets{position:relative;height:min(48vw,38dvh,300px);border-radius:14px;box-shadow:0 0 0 100vmax rgb(3 12 10 / 46%)}
-#liveView.expanded .aim{width:calc(100% - 8px)}
-#liveView.expanded .brackets{height:calc(100dvh - 8px)}
+#liveView.expanded .aim{width:100%;height:100%}
+/* Keep the measured area for decoding, without drawing a frame or scan line. */
+#liveView.expanded .brackets{height:100%;visibility:hidden}
 #liveView.expanded .captureTop{height:80px;text-shadow:0 1px 3px #000,0 0 6px #000}
 #liveView.expanded #areaSize{top:calc(16px + env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
 #liveView.expanded #exitScan{left:max(16px,env(safe-area-inset-left))}

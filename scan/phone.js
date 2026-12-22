@@ -859,7 +859,7 @@ const viewer=el('viewfinder');
 const frameKey='po-studio-barcode-frame';
 let fullBarcode=localStorage.getItem(frameKey)==='full';
 let cameraRun=0,closingCamera=false;
-let reader=null,starting,light=false,largeGuide=false,cameraSide='environment',cameras=[],audioContext;
+let reader=null,starting,light=false,cameraSide='environment',cameras=[],audioContext;
 function enableScanSound(){
   try{
     audioContext??=new (window.AudioContext||window.webkitAudioContext)();
@@ -897,7 +897,7 @@ function scanRegion(width,height){
   const availableHeight=h-(sideTools?112:256);
   let region;
   if(pairingCamera){
-    const span=Math.floor(Math.min(availableWidth,availableHeight)*(largeGuide?1:0.78));
+    const span=Math.floor(Math.min(availableWidth,availableHeight));
     region={width:span,height:span};
   }else if(fullBarcode){
     region={width:w,height:h};
@@ -1168,21 +1168,20 @@ function resizeScanRegion(){
 }
 new ResizeObserver(resizeScanRegion).observe(viewer);
 function updateGuideButton(){
-  const expanded=pairingCamera?largeGuide:fullBarcode;
   viewer.classList.toggle('fullBarcode',!pairingCamera && fullBarcode);
   const button=el('resizeGuide');
-  const label=expanded?'Use smaller scan area':pairingCamera?'Enlarge QR area':'Scan full screen';
-  button.setAttribute('aria-pressed',String(expanded));
+  button.hidden=pairingCamera;
+  if(pairingCamera)return;
+  const label=fullBarcode?'Use smaller scan area':'Scan full screen';
+  button.setAttribute('aria-pressed',String(fullBarcode));
   button.title=label;
   button.setAttribute('aria-label',label);
 }
 el('resizeGuide').onclick=()=>{
-  if(pairingCamera)largeGuide=!largeGuide;
-  else {
-    fullBarcode=!fullBarcode;
-    try{localStorage.setItem(frameKey,fullBarcode?'full':'compact');}
-    catch{ /* Keep the session choice when storage is full. */ }
-  }
+  if(pairingCamera)return;
+  fullBarcode=!fullBarcode;
+  try{localStorage.setItem(frameKey,fullBarcode?'full':'compact');}
+  catch{ /* Keep the session choice when storage is full. */ }
   updateGuideButton();
   resizeScanRegion();
 };
