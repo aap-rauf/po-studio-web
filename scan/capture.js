@@ -195,9 +195,35 @@ function unavailable(s,text='Use the device scanner button'){
   live.classList.add('noVideo');
   hint.textContent=text;
 }
+const areaSize=el('areaSize'),guide=live.querySelector('.brackets');
+function showArea(){
+  live.classList.toggle('expanded',fullBarcode);
+  areaSize.setAttribute('aria-pressed',String(fullBarcode));
+  areaSize.title=fullBarcode?'Use smaller scan area':'Use full scan area';
+}
+showArea();
+areaSize.onclick=()=>{
+  fullBarcode=!fullBarcode;
+  try{localStorage.setItem(frameKey,fullBarcode?'full':'compact');}catch{}
+  showArea();
+  if(session)session.filter=productReadFilter();
+};
+// Map the visible guide back to source pixels, accounting for object-fit: cover.
+function scanPixels(s){
+  const box=guide.getBoundingClientRect(),view=video.getBoundingClientRect();
+  const scale=Math.max(view.width/video.videoWidth,view.height/video.videoHeight);
+  const width=Math.min(video.videoWidth,Math.round(box.width/scale));
+  const height=Math.min(video.videoHeight,Math.round(box.height/scale));
+  const x=Math.floor((video.videoWidth-width)/2),y=Math.floor((video.videoHeight-height)/2);
+  const canvas=s.canvas ||= document.createElement('canvas');
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(video,x,y,width,height,0,0,width,height);
+  return canvas;
+}
 function result(s,code='',format){
   if(session!==s)return;
-  if(sheet.hidden){
+  if(sheet.hidden && s.full===fullBarcode){
     if(!code){if(++clearFrames>=4)previous='';}
     else{
       clearFrames=0;
@@ -220,29 +246,27 @@ async function tick(s){
   if(!sheet.hidden || video.readyState<2 || s.frame===video.currentTime)return schedule(s);
   s.frame=video.currentTime;
   lowLight(s);
+  s.full=fullBarcode;
+  const pixels=scanPixels(s);
   if(s.detector){
     try{
-      const [hit]=await s.detector.detect(video);
+      const [hit]=await s.detector.detect(pixels);
       return result(s,hit?.rawValue,hit?.format);
     }catch{s.detector=null;}
   }
   if(session!==s)return;
   try{
     if(!s.worker){
-      s.worker=new Worker('decode.js?v=97');
+      s.worker=new Worker('decode.js?v=103');
       s.worker.onmessage=({data})=>data.failed?unavailable(s,'Type a barcode or use the device scanner button'):result(s,data.code,data.format);
       s.worker.onerror=()=>unavailable(s,'Type a barcode or use the device scanner button');
     }
     if(window.OffscreenCanvas && window.createImageBitmap){
-      const bitmap=await createImageBitmap(video);
+      const bitmap=await createImageBitmap(pixels);
       if(session!==s){bitmap.close();return;}
       s.worker.postMessage(bitmap,[bitmap]);
     }else{
-      const canvas=s.canvas ||= document.createElement('canvas');
-      canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-      const ctx=canvas.getContext('2d',{willReadFrequently:true});
-      ctx.drawImage(video,0,0);
-      const frame=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const frame=pixels.getContext('2d').getImageData(0,0,pixels.width,pixels.height);
       s.worker.postMessage(frame,[frame.data.buffer]);
     }
   }catch{unavailable(s,'Type a barcode or use the device scanner button');}

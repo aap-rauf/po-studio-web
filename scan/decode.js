@@ -13,7 +13,7 @@ onmessage=async ({data:frame})=>{
       ctx.drawImage(frame,0,0);
       image=ctx.getImageData(0,0,frame.width,frame.height);
     }
-    const hits=await ZXingWASM.readBarcodes(image,{formats,tryHarder:false,maxNumberOfSymbols:1});
+    const hits=await ZXingWASM.readBarcodes(image,{formats,tryHarder:true,maxNumberOfSymbols:1});
     postMessage({code:hits[0]?.text || '',format:hits[0]?.format});
   }catch{postMessage({failed:true});}
   finally{frame.close?.();}
