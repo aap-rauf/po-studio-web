@@ -1110,7 +1110,7 @@ async function startCamera(canRetry=true){
     resizeScanRegion();
     aimCamera();
     cameraAccepted=true;
-    el('torch').hidden=!capabilities?.torch;
+    el('torch').hidden=pairingCamera || !capabilities?.torch;
     if(capabilities?.focusMode?.includes('continuous')){
       track.applyConstraints({...track.getConstraints(),focusMode:{ideal:'continuous'}}).catch(()=>{});
     }
