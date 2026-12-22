@@ -163,7 +163,7 @@ function flush(){
     catch{message('Phone storage is full.');return;}
   }
   inflight=change.id;lastSend=Date.now();
-  sendToDesktop({type:'change',order:device.order,id:change.id,barcode:change.barcode,qty:change.qty,action:change.action});
+  sendToDesktop({type:'change',order:device.order,id:change.id,barcode:change.barcode,qty:change.qty,action:change.action,expectedQty:change.expectedQty});
 }
 async function connect(){
   if(paused || !paired || !navigator.onLine || document.hidden || Date.now()<retryAt)return;
@@ -360,10 +360,11 @@ el('scanForm').onsubmit=event=>{
   const qty=Number(quantity.value);
   submitProduct(barcode,qty,saveScan);
 };
-function submitProduct(barcode,qty,commit){
+function submitProduct(barcode,qty,commit,onLimit=()=>fieldNote('qty','Total quantity cannot exceed 999,999.','error')){
   const totals=balances();
   const existing=editing || duplicateCode(barcode,totals);
   const current=totals.get(existing)||0;
+  if(!editing && current+qty>999999)return onLimit();
   if(!editing && current){
     const dialog=el('duplicateScan');
     if(dialog.open)return;
@@ -377,7 +378,9 @@ function submitProduct(barcode,qty,commit){
     dialog.querySelector('form').onsubmit=choice=>{
       choice.preventDefault();
       dialog.close();
-      if(choice.submitter?.value==='add')commit(existing,qty);
+      if(choice.submitter?.value!=='add')return;
+      if(balances().get(existing)!==current)return submitProduct(barcode,qty,commit,onLimit);
+      commit(existing,qty);
     };
     dialog.showModal();
     return;
@@ -421,9 +424,9 @@ function showSaved(){
 }
 let editing=null,selecting=false;
 const selected=new Set();
-function queueChange(barcode,qty,action){
+function queueChange(barcode,qty,action,expectedQty){
   try{
-    const change={id:crypto.randomUUID(),barcode,qty,action,sent:false};
+    const change={id:crypto.randomUUID(),barcode,qty,action,expectedQty,sent:false};
     const aliases=checkedCodes.get(barcodeKey(barcode));
     if(aliases?.length>1)change.aliases=aliases;
     persist({...state,pending:[...state.pending,change]});updateSyncState();return true;

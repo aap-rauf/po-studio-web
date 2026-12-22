@@ -8,7 +8,7 @@ const flash=el('flashScan'), hint=el('aimHint'), error=el('sheetError');
 const formats=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'];
 const valid=code=>/^[a-zA-Z0-9][a-zA-Z0-9 ._:/+-]{0,127}$/.test(code);
 const draftKey=entryKey+'-capture';
-let editCode=null;
+let editCode=null,editQty;
 const removeEntry=el('removeEntry'),retryItem=el('retryItem');
 let session, previous='', clearFrames=0, lookupTimer, current='', manualMode=false;
 function position(){
@@ -90,6 +90,7 @@ function enter(code,kind,draft){
   if(kind==='hardware')release();
   manualMode=kind==='manual';
   editCode=kind==='edit'?code:null;
+  editQty=draft?.qty;
   modal.setAttribute('aria-label',editCode?'Edit item':'Scan Barcode');
   removeEntry.hidden=!editCode;
   retryItem.hidden=!editCode || scanName(code)!=='Barcode not in inventory';
@@ -161,8 +162,14 @@ sheet.onsubmit=e=>{
     amount.focus();amount.select();return;
   }
   if(editCode){
-    if(!balances().has(editCode)){dismiss();return;}
-    if(!queueChange(editCode,Number(amount.value),'set')){error.textContent='Phone storage is full.';return;}
+    const latest=balances().get(editCode);
+    if(latest===undefined){dismiss();return;}
+    if(latest!==editQty){
+      editQty=latest;
+      amountError.textContent='Quantity changed to '+latest+'. Save again to replace it.';
+      return;
+    }
+    if(!queueChange(editCode,Number(amount.value),'set',editQty)){error.textContent='Phone storage is full.';return;}
     dismiss();renderItems();itemNotice('Saved');flush();return;
   }
   submitProduct(current,Number(amount.value),(barcode,qty)=>{
@@ -172,7 +179,7 @@ sheet.onsubmit=e=>{
     search.value='';searchOpen=false;
     if(!continuous.checked || !session?.stream || session.ended)release();
     dismiss();renderItems();setTimeout(flush,0);
-  });
+  },()=>{amountError.textContent='Total cannot exceed 999,999.';});
 };
 el('typeScan').onclick=()=>enter('','manual');
 async function torch(s,on){

@@ -143,7 +143,7 @@
       </header>
       <div class="content">
         <section class="builder" id="builder">
-          <section class="card scan-card"><div class="scan-line"><label class="barcode-entry"><span>Barcode</span><input id="scanInput" type="text" autocomplete="off" placeholder="Enter barcode" aria-label="Enter product barcode"></label><div class="scan-quantity"><label for="scanQuantity">Quantity</label><input id="scanQuantity" type="number" min="1" step="1" value="1" aria-label="Quantity" title="Quantity"></div><button class="btn primary" id="lookupBtn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Add item</button></div></section>
+          <section class="card scan-card"><div class="scan-line"><label class="barcode-entry"><span>Barcode</span><input id="scanInput" type="text" autocomplete="off" placeholder="Enter barcode" aria-label="Enter product barcode"></label><div class="scan-quantity"><label for="scanQuantity">Quantity</label><input id="scanQuantity" type="number" min="1" max="999999" step="1" value="1" aria-label="Quantity" title="Quantity"></div><button class="btn primary" id="lookupBtn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>Add item</button></div></section>
           
         </section>
         <section class="card items-card" id="itemsCard"><div class="card-head"><div class="card-title"><h2>Scanned items</h2></div><small id="phoneIssue" role="status" hidden></small><div class="scan-totals" aria-live="polite"><span>SKUs <strong id="summarySkus">0</strong></span><span>Units <strong id="summaryUnits">0</strong></span></div>
@@ -528,7 +528,7 @@ const sharedSheet = (() => {
         for(let i=0;i<items.length;i++){
           const it=items[i],reason=it.reason||'';
           const tr=document.createElement('tr');
-          tr.innerHTML=`<td><span class="sku-cell">${escapeText(it.barcode)}</span></td><td><span class="sku-cell">${escapeText(it.sku)}</span></td><td><span class="product-cell">${escapeText(it.product)}</span></td><td>${escapeText(it.category)}</td><td hidden class="num">${escapeText(it.recommended)}</td><td><input aria-label="Quantity for ${escapeText(it.product)}" inputmode="numeric" type="number" min="0" step="1" value="${Math.max(0,Number(it.modifiedStock)||0)}" data-i="${i}" class="modified"></td><td hidden><select aria-label="Update reason" data-i="${i}" class="reason"><option value=""${reason===''?' selected':''}>Select</option><option value="lowstock"${reason==='lowstock'?' selected':''}>Low stock</option><option value="overstock"${reason==='overstock'?' selected':''}>Overstock</option></select></td><td hidden><input aria-label="Expected delivery date" type="date" value="${escapeText(it.expectedDate||'')}" data-i="${i}" class="expected"></td><td><button class="remove" data-i="${i}" title="Remove item" aria-label="Remove item"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></td>`;
+          tr.innerHTML=`<td><span class="sku-cell">${escapeText(it.barcode)}</span></td><td><span class="sku-cell">${escapeText(it.sku)}</span></td><td><span class="product-cell">${escapeText(it.product)}</span></td><td>${escapeText(it.category)}</td><td hidden class="num">${escapeText(it.recommended)}</td><td><input aria-label="Quantity for ${escapeText(it.product)}" inputmode="numeric" type="number" min="0" max="999999" step="1" value="${Math.max(0,Number(it.modifiedStock)||0)}" data-i="${i}" class="modified"></td><td hidden><select aria-label="Update reason" data-i="${i}" class="reason"><option value=""${reason===''?' selected':''}>Select</option><option value="lowstock"${reason==='lowstock'?' selected':''}>Low stock</option><option value="overstock"${reason==='overstock'?' selected':''}>Overstock</option></select></td><td hidden><input aria-label="Expected delivery date" type="date" value="${escapeText(it.expectedDate||'')}" data-i="${i}" class="expected"></td><td><button class="remove" data-i="${i}" title="Remove item" aria-label="Remove item"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></td>`;
           tr.dataset.search=[it.product,it.sku,it.barcode].join(' ').toLowerCase();
           for(const col of [0,1,2,3])tr.cells[col].title=tr.cells[col].textContent;
           if(it===changed)tr.classList.add('recent');
@@ -548,7 +548,7 @@ const sharedSheet = (() => {
           input.onblur=()=>{
             if(input.value==='' || !input.validity.valid){
               input.value=items[Number(input.dataset.i)].modifiedStock;
-              toast('Quantity restored. Enter a whole number of 0 or more.');
+              toast('Quantity restored. Enter a whole number from 0 to 999,999.');
             }
           };
         });
@@ -567,6 +567,7 @@ const sharedSheet = (() => {
       function updateSummary(){const units=items.reduce((sum,item)=>sum+(Number(item.modifiedStock)||0),0);$('summaryUnits').textContent=units.toLocaleString();$('summarySkus').textContent=items.length}
       function addScanned(raw,quantityOverride){const code=String(raw||'').trim();if(!code)return false;if(!storeId){toast('Select a store first');$('storeSearch').focus();return false}const amount=quantityOverride===undefined?Number($('scanQuantity').value):Number(quantityOverride);if(!Number.isSafeInteger(amount)||amount<1){toast('Enter a whole quantity of at least 1');$('scanQuantity').focus();return false}const product=inventoryByBarcode[normalizeBarcode(code)];if(!product){toast(inventoryHeaders.length?'Barcode '+code+' not found. Enter a product barcode; quantity is separate.':'Load an inventory file with a barcode-to-SKU mapping');return false}if(product.ambiguous){toast('This barcode matches multiple SKUs. Check the inventory list.');return false}const existing=items.find(x=>x.sku===product.sku);
         const manual=quantityOverride===undefined;
+        if((Number(existing?.modifiedStock)||0)+amount>999999){toast('Total quantity cannot exceed 999,999.');return false}
         if(manual && existing){
           const dialog=$('repeatScan');
           if(dialog.open)return false;
@@ -593,6 +594,7 @@ const sharedSheet = (() => {
         return applyScan(product,existing,amount,manual);
       }
       function applyScan(product,existing,amount,manual){
+        if((Number(existing?.modifiedStock)||0)+amount>999999){toast('Total quantity cannot exceed 999,999.');return false}
         if(existing)existing.modifiedStock=(Number(existing.modifiedStock)||0)+amount;else items.push({barcode:product.barcode,sku:product.sku,product:product.product,category:product.category,recommended:product.recommended,modifiedStock:amount,reason:'',expectedDate:''});$('scanInput').value='';$('scanQuantity').value='1';render(existing || items.at(-1));dirtyState();if(manual)$('scanInput').focus();toast(product.product+' · +'+amount+' · Total '+(existing ? existing.modifiedStock : amount));return true}
       async function openPhonePairing(){if(location.protocol!=='https:'){toast('Open the hosted HTTPS PO Studio page to pair a phone');return}if(!storeId){toast('Select a store before pairing a phone');$('storeSearch').focus();return}await stopPhonePairing();$('phonePairStore').textContent=storeName;$('phonePairQr').replaceChildren();$('phonePairLink').hidden=true;$('phonePairStatus').textContent='Creating a temporary secure link…';$('phonePairDialog').showModal();try{const response=await fetch('/api/pairs',{method:'POST'}),body=await response.json();if(!response.ok)throw new Error(body.error||'Could not create a pairing link');phonePair={id:body.pairId,key:body.desktopKey};const link=$('phonePairLink');link.href=body.mobileUrl;link.textContent=body.mobileUrl;link.hidden=false;let qrReady=false;try{const qrResponse=await fetch('/api/pairs/'+encodeURIComponent(phonePair.id)+'/qr?key='+encodeURIComponent(phonePair.key));if(!qrResponse.ok)throw new Error('Could not generate QR');const qrBlob=await qrResponse.blob();phoneQrObjectUrl=URL.createObjectURL(qrBlob);const qrImage=document.createElement('img');qrImage.alt='Phone pairing QR';qrImage.width=210;qrImage.height=210;qrImage.src=phoneQrObjectUrl;$('phonePairQr').replaceChildren(qrImage);qrReady=true}catch{}$('phonePairStatus').textContent=qrReady?'Waiting for the phone to scan this QR code…':'QR rendering is unavailable. Open the secure link shown below on your phone.';phoneEvents=new EventSource('/api/pairs/'+encodeURIComponent(phonePair.id)+'/events?key='+encodeURIComponent(phonePair.key));phoneEvents.addEventListener('status',event=>{const data=JSON.parse(event.data);if(data.phoneConnected)$('phonePairStatus').textContent='Phone connected. Scan a product barcode.'});phoneEvents.addEventListener('phone-connected',()=>$('phonePairStatus').textContent='Phone connected. Scan a product barcode.');phoneEvents.addEventListener('scan',event=>{const data=JSON.parse(event.data);if(addScanned(data.barcode,data.quantity))$('phonePairStatus').textContent='Scan received · '+data.quantity+' units · '+data.barcode});phoneEvents.addEventListener('closed',()=>{$('phonePairStatus').textContent='Pairing was closed.';phoneEvents.close();phoneEvents=null;phonePair=null});phoneEvents.onerror=()=>{if(phonePair)$('phonePairStatus').textContent='Connection interrupted. Reconnecting…'}}catch(error){$('phonePairStatus').textContent=error.message;toast(error.message)}}
       async function stopPhonePairing(){const pair=phonePair;phonePair=null;if(phoneEvents){phoneEvents.close();phoneEvents=null}if(phoneQrObjectUrl){URL.revokeObjectURL(phoneQrObjectUrl);phoneQrObjectUrl=null}if($('phonePairDialog').open)$('phonePairDialog').close();if(pair){try{await fetch('/api/pairs/'+encodeURIComponent(pair.id)+'/close?key='+encodeURIComponent(pair.key),{method:'POST'})}catch{}}}
@@ -621,9 +623,9 @@ const sharedSheet = (() => {
         const company=$('saveCompanyName').value.trim();
         const notes=$('saveNotes').value.trim();
         if(!company){$('saveCompanyName').value='';$('saveCompanyName').reportValidity();return}
-        const all=drafts(),i=all.findIndex(x=>x.id===orderId);
+        const all=drafts(),i=createOrder ? all.findIndex(x=>x.id===orderId) : -1;
         if(createOrder && i<0){toast('Draft no longer exists');return}
-        const d={...all[i],id:orderId,phoneSession,updatedAt:new Date().toISOString(),storeId:createOrder?all[i].storeId:storeId,storeName:createOrder?all[i].storeName:storeName,companyName:company,notes,items};
+        const d={...all[i],id:createOrder ? orderId : 'PO-'+crypto.randomUUID(),updatedAt:new Date().toISOString(),storeId:createOrder?all[i].storeId:storeId,storeName:createOrder?all[i].storeName:storeName,companyName:company,notes,items};
         if(i>=0)all[i]=d;else all.unshift(d);
         try{localStorage.setItem('po-studio-drafts',JSON.stringify(all))}
         catch{toast('Could not save draft in this browser');return}
@@ -790,6 +792,10 @@ const sharedSheet = (() => {
           if(Object.hasOwn(receipts,id))return;
           const product=inventoryByBarcode[normalizeBarcode(barcode)];
           let index=rows.findIndex(it=>normalizeBarcode(it.barcode)===normalizeBarcode(barcode) || (product && it.sku===product.sku));
+          const currentQty=Number(rows[index]?.modifiedStock)||0;
+          if(action==='set' && change.expectedQty!==undefined && (index<0 || currentQty!==change.expectedQty))
+            return index<0?'Item was removed on desktop.':('Quantity changed to '+currentQty+'. Review before editing again.');
+          if(action==='add' && currentQty+qty>999999)return 'Total quantity cannot exceed 999,999.';
           if(action!=='delete' && !rows[index]?.sku && (!product || product.ambiguous)){
             const reason=scanInventoryIssue(barcode);
             if(!product||createOrder)return reason;
