@@ -353,6 +353,11 @@ body:has(#capture[open]){overflow:hidden}
 #scanSheet>*{flex-shrink:0}
 #scanSheet .entryDetails{display:flex;flex-direction:column;gap:8px;flex:0 1 auto;min-height:44px;overflow:auto;overscroll-behavior:contain;padding-right:36px}
 .entryDetails>*{flex:none}
+#scanSheet:not(.compact) .entryDetails:has(#manualLabel:not([hidden])){padding-right:0}
+#scanSheet:not(.compact) #sheetName:has(~ #manualLabel:not([hidden])){padding-right:36px}
+#scanSheet #manualLabel{grid-template-columns:minmax(0,1fr);min-width:0}
+#scanSheet #manualCode{font-weight:400;font-variant-numeric:tabular-nums}
+#scanSheet #manualCode:focus{outline:none;border-color:#1b5e4b;box-shadow:inset 0 0 0 1px #1b5e4b}
 #capture #dismissEntry{position:absolute;right:8px;top:8px;width:44px;height:44px;color:#14392F;background:white}
 #sheetName{margin:0;font-size:20px;font-weight:600;line-height:24px;overflow-wrap:anywhere}
 #sheetCode{font:15px/20px ui-monospace,monospace;color:#506660;overflow-wrap:anywhere;margin:-4px 0 0}

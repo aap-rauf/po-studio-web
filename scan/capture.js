@@ -121,6 +121,16 @@ document.addEventListener('scanBalances',({detail:groups})=>{
 });
 removeEntry.onclick=()=>{if(editCode)askDelete([editCode],removeEntry);};
 retryItem.onclick=()=>{if(editCode)resolveItem(editCode,error);};
+manual.onkeydown=e=>{
+  if(e.key!=='Enter'||e.isComposing)return;
+  e.preventDefault();
+  if(!valid(manual.value.trim())){
+    error.textContent='Invalid barcode.';
+    details.scrollTop=details.scrollHeight;
+    return;
+  }
+  amount.focus();
+};
 manual.oninput=()=>{lookup();details.scrollTop=details.scrollHeight;};
 manual.onfocus=()=>{details.scrollTop=details.scrollHeight;};
 sheet.oninput=keepDraft;
@@ -135,6 +145,7 @@ function stepState(){
 }
 amount.oninput=()=>{stepState();error.textContent='';};
 amount.onfocus=()=>amount.select();
+amount.onmousedown=e=>{if(document.activeElement===amount && e.button===0)e.preventDefault();};
 amount.onclick=()=>amount.select();
 for(const [id,step] of [['lessScan',-1],['moreScan',1]])el(id).onclick=()=>{
   amount.value=Math.max(1,Math.min(999999,(parseInt(amount.value,10)||0)+step));
@@ -364,7 +375,7 @@ function replay(){
 window.addEventListener('keydown',e=>{
   if(!paired || el('listPage').hidden || selecting ||
      document.querySelector('dialog[open]:not(#capture)') || e.isComposing || e.altKey || e.ctrlKey || e.metaKey)return;
-  if(!sheet.hidden && e.target!==manual)return;
+  if(!sheet.hidden)return;
   const now=e.timeStamp;
   if(now-last>=50 || target!==e.target)replay();
   if(/^\d$/.test(e.key)&&!e.repeat){
