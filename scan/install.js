@@ -69,7 +69,7 @@ const inWebView=/Android/i.test(navigator.userAgent) && /;\s*wv\b/i.test(navigat
 const androidPhone=/Android/i.test(navigator.userAgent);
 const appleMobile=/iPad|iPhone|iPod/.test(navigator.userAgent);
 if(!installed && androidPhone && !inWebView){
-  installHelp.textContent='Android · Test build';
+  installHelp.hidden=true;
   installButton.setAttribute('aria-label','Download APK');
   installButton.lastChild.textContent='Download APK';
   installButton.style.whiteSpace='nowrap';
