@@ -148,10 +148,17 @@ amount.oninput=()=>{stepState();error.textContent='';};
 amount.onfocus=()=>amount.select();
 amount.onmousedown=e=>{if(document.activeElement===amount && e.button===0)e.preventDefault();};
 amount.onclick=()=>amount.select();
-for(const [id,step] of [['lessScan',-1],['moreScan',1]])el(id).onclick=()=>{
-  amount.value=Math.max(1,Math.min(999999,(parseInt(amount.value,10)||0)+step));
-  stepState();keepDraft();error.textContent='';
-};
+for(const [id,step] of [['lessScan',-1],['moreScan',1]]){
+  const button=el(id);
+  // Keep the numeric keyboard open without opening it for stepper-only taps.
+  button.onpointerdown=e=>{
+    if(e.button===0 && document.activeElement===amount)e.preventDefault();
+  };
+  button.onclick=()=>{
+    amount.value=Math.max(1,Math.min(999999,(parseInt(amount.value,10)||0)+step));
+    stepState();keepDraft();error.textContent='';
+  };
+}
 sheet.onsubmit=e=>{
   e.preventDefault();
   if(!paired || sheet.hidden || el('duplicateScan').open)return;
