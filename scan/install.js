@@ -65,7 +65,23 @@ window.addEventListener('appinstalled',()=>{
   installed=true;
   hideInstall();
 });
+// Offer the native SUNMI build in Android browsers, never inside the wrapper.
+const androidBrowser=/Android/i.test(navigator.userAgent) && !/; wv\b/i.test(navigator.userAgent);
+if(androidBrowser && !installed){
+  installHelp.textContent='SUNMI · Test APK';
+  installButton.setAttribute('aria-label','Download PO Scanner SUNMI test APK');
+  installCard.hidden=installButton.hidden=false;
+  installButton.onclick=()=>{
+    const link=document.createElement('a');
+    link.href='./PO-Scanner-SUNMI-test.apk';
+    link.download='PO-Scanner-SUNMI-test.apk';
+    document.body.append(link);
+    link.click();
+    link.remove();
+  };
+}
 window.addEventListener('beforeinstallprompt',event=>{
+  if(/Android/i.test(navigator.userAgent))return;
   if(installed || standalone.matches)return;
   event.preventDefault();
   installHelp.textContent='Add to home screen';
