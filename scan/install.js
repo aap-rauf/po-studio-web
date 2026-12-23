@@ -66,35 +66,26 @@ window.addEventListener('appinstalled',()=>{
   hideInstall();
 });
 const inWebView=/Android/i.test(navigator.userAgent) && /;\s*wv\b/i.test(navigator.userAgent);
-async function isSunmiBrowser(){
-  if(installed || inWebView || !/Android/i.test(navigator.userAgent))return false;
-  const brand=/\bSUNMI/i;
-  if(brand.test(navigator.userAgent))return true;
-  // Reduced Android user agents often omit the device model.
-  try{
-    const info=await navigator.userAgentData?.getHighEntropyValues(['model']);
-    return brand.test(info?.model || '');
-  }catch{return false;}
-}
-const sunmiBrowser=isSunmiBrowser();
-sunmiBrowser.then(sunmi=>{
-  if(!sunmi || installed || standalone.matches)return;
-  installHelp.textContent='SUNMI · Test APK';
-  installButton.setAttribute('aria-label','Download PO Scanner SUNMI test APK');
+const androidPhone=/Android/i.test(navigator.userAgent);
+const appleMobile=/iPad|iPhone|iPod/.test(navigator.userAgent);
+if(!installed && androidPhone && !inWebView){
+  installHelp.textContent='Android · Test build';
+  installButton.setAttribute('aria-label','Download APK');
+  installButton.lastChild.textContent='Download APK';
+  installButton.style.whiteSpace='nowrap';
   installCard.hidden=installButton.hidden=false;
   installButton.onclick=()=>{
     const link=document.createElement('a');
-    link.href='./PO-Scanner-SUNMI-test.apk';
-    link.download='PO-Scanner-SUNMI-test.apk';
+    link.href='./PO-Scanner.apk';
+    link.download='PO-Scanner.apk';
     document.body.append(link);
     link.click();
     link.remove();
   };
-});
-window.addEventListener('beforeinstallprompt',async event=>{
-  if(inWebView || installed || standalone.matches)return;
+}
+window.addEventListener('beforeinstallprompt',event=>{
+  if(androidPhone || appleMobile || installed || standalone.matches)return;
   event.preventDefault();
-  if(await sunmiBrowser || installed || standalone.matches)return;
   installHelp.textContent='Add to home screen';
   installCard.hidden=installButton.hidden=false;
   installButton.onclick=async()=>{
@@ -108,7 +99,7 @@ window.addEventListener('beforeinstallprompt',async event=>{
     }
   };
 });
-if(!installed && /iPad|iPhone|iPod/.test(navigator.userAgent)){
+if(!installed && appleMobile){
   installHelp.textContent='Tap Share → Add to Home Screen';
   installCard.hidden=false;
 }
