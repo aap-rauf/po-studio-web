@@ -65,9 +65,20 @@ window.addEventListener('appinstalled',()=>{
   installed=true;
   hideInstall();
 });
-// Offer the native SUNMI build in Android browsers, never inside the wrapper.
-const androidBrowser=/Android/i.test(navigator.userAgent) && !/; wv\b/i.test(navigator.userAgent);
-if(androidBrowser && !installed){
+const inWebView=/Android/i.test(navigator.userAgent) && /;\s*wv\b/i.test(navigator.userAgent);
+async function isSunmiBrowser(){
+  if(installed || inWebView || !/Android/i.test(navigator.userAgent))return false;
+  const brand=/\bSUNMI/i;
+  if(brand.test(navigator.userAgent))return true;
+  // Reduced Android user agents often omit the device model.
+  try{
+    const info=await navigator.userAgentData?.getHighEntropyValues(['model']);
+    return brand.test(info?.model || '');
+  }catch{return false;}
+}
+const sunmiBrowser=isSunmiBrowser();
+sunmiBrowser.then(sunmi=>{
+  if(!sunmi || installed || standalone.matches)return;
   installHelp.textContent='SUNMI · Test APK';
   installButton.setAttribute('aria-label','Download PO Scanner SUNMI test APK');
   installCard.hidden=installButton.hidden=false;
@@ -79,11 +90,11 @@ if(androidBrowser && !installed){
     link.click();
     link.remove();
   };
-}
-window.addEventListener('beforeinstallprompt',event=>{
-  if(/Android/i.test(navigator.userAgent))return;
-  if(installed || standalone.matches)return;
+});
+window.addEventListener('beforeinstallprompt',async event=>{
+  if(inWebView || installed || standalone.matches)return;
   event.preventDefault();
+  if(await sunmiBrowser || installed || standalone.matches)return;
   installHelp.textContent='Add to home screen';
   installCard.hidden=installButton.hidden=false;
   installButton.onclick=async()=>{
